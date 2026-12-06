@@ -40,6 +40,8 @@ const state = {
   term: [] as string[],
   input: '',
   shell: 'rt129',
+  hist: [] as string[], // terminal command history (▲/▼)
+  histIdx: 0,
   seq: [] as string[],
   loadingLabel: '',
   busy: false,
@@ -180,6 +182,8 @@ function boot() {
 const print = (...lines: string[]) => state.term.push(...lines);
 
 function openTerm(fresh = false) {
+  // cancel any pending boot / loading transition, or it would flip the screen back to the menu
+  clearTimers();
   if (fresh || state.term.length === 0) {
     state.shell = 'rt129';
     state.term = ['RT-129 MONITOR v1.29', "type 'help' ↵"];
@@ -211,24 +215,48 @@ function bootNue() {
   );
 }
 
+// loose name matching: hyphens/spaces optional and a prefix is enough
+// ("fpga", "fpgaminer", "ironman"), since the dictionary's keyboard has no '-' key
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function findProject(q?: string) {
+  if (!q) return undefined;
+  const n = norm(q);
+  if (n.length < 2) return undefined;
+  return (
+    data.projects.find((p) => norm(p.slug) === n || norm(p.title) === n) ??
+    data.projects.find((p) => norm(p.slug).startsWith(n) || norm(p.title).startsWith(n))
+  );
+}
+function findSection(q: string | undefined, ids: string[]) {
+  if (!q) return undefined;
+  const n = norm(q);
+  return n.length < 2 ? undefined : ids.find((id) => id === n) ?? ids.find((id) => id.startsWith(n));
+}
+
 function runCommand(raw: string) {
   const cmd = raw.trim().toLowerCase();
   print(`${state.shell}&gt; ${esc(raw)}`);
+  if (cmd && state.hist.at(-1) !== cmd) state.hist.push(cmd);
+  state.histIdx = state.hist.length;
   const [c, arg] = cmd.split(/\s+/);
   const secIds = data.sections.map((s) => s.id).concat('heritage');
   if (!c) return;
   if (c === 'help') print('ls · cd &lt;sec&gt; · open &lt;proj&gt;', 'whoami · uname · clear · exit');
   else if (c === 'ls') print(arg === 'projects' ? data.projects.map((p) => p.slug).join(' ') : secIds.join(' '));
   else if (c === 'whoami') print('russell — comp eng @ uoft', 'cpus · fpgas · tiny computers');
-  else if (c === 'uname') print(state.shell === 'nue' ? 'Nue 0.1 i386 multiboot' : 'RT-129 8-bit organizer OS');
+  else if (c === 'uname') print(state.shell === 'nue' ? 'Nue 0.1 i386 multiboot' : state.skin === 'jisho' ? 'RT-129 電子辞書 OS' : 'RT-129 8-bit organizer OS');
   else if (c === 'clear') state.term = [];
   else if (c === 'exit' || c === 'quit') return setView('menu');
   else if (c === 'sudo') print('nice try.');
   else if (c === 'konnichiwa' || c === 'こんにちは' || c === 'hello' || c === 'hi') print('こんにちは！ welcome ✿');
-  else if ((c === 'cd' || c === 'open') && arg && secIds.includes(arg)) return goSection(arg);
-  else if (c === 'open' && arg && data.projects.some((p) => p.slug === arg)) return openProject(arg);
-  else if (secIds.includes(c)) return goSection(c);
-  else if (data.projects.some((p) => p.slug === c)) return openProject(c);
+  else if (c === 'cd' || c === 'open') {
+    const sec = findSection(arg, secIds);
+    const proj = c === 'open' ? findProject(arg) : undefined;
+    if (sec) return goSection(sec);
+    if (proj) return openProject(proj.slug);
+    print(arg ? `${esc(arg)}: not found — try 'ls'` : `usage: ${c} &lt;name&gt;`);
+  } else if (secIds.includes(c)) return goSection(c);
+  else if (findProject(c) && norm(c).length >= 3) return openProject(findProject(c)!.slug);
   else print(`${esc(c)}: command not found`);
 }
 
@@ -272,6 +300,7 @@ function act(action: string) {
   }
   if (state.view === 'off') {
     if (verb === 'start' || verb === 'a' || verb === 'ok') boot();
+    else if (verb === 'term') openTerm(); // the terminal key wakes the screen straight into the terminal
     return;
   }
 
@@ -309,6 +338,12 @@ function act(action: string) {
       return;
     }
     if (verb === 'back' || verb === 'b') return setView('menu');
+    // ▲/▼ walk the command history
+    if ((verb === 'up' || verb === 'down') && state.hist.length) {
+      state.histIdx = Math.max(0, Math.min(state.hist.length, state.histIdx + (verb === 'up' ? -1 : 1)));
+      state.input = state.hist[state.histIdx] ?? '';
+      return render();
+    }
     return;
   }
 

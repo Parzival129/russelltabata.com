@@ -318,7 +318,8 @@
 .scr-term p {
   margin: 0;
   white-space: pre-wrap;
-  word-break: break-all;
+  /* wrap between words; only split a word that can't fit on a line at all */
+  overflow-wrap: anywhere;
 }
 .cursor {
   display: inline-block;
