@@ -5,3 +5,4 @@ dist/
 
 # full-size originals of photos used on the site (kept locally, not published)
 originals/
+.wrangler/

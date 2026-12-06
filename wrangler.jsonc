@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serve the static build in dist/.
+// Workers Static Assets also reads public/_headers (copied into dist/).
+{
+  "name": "russelltabata-com",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
