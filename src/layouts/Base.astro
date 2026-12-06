@@ -30,6 +30,9 @@ const { title = `${profile.name} — Computer Engineering`, description = profil
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.querySelector('meta[name=theme-color]').content = dark ? '#151412' : '#f1eee8';
+        // macOS gets its own hero sizing for the flat organizer (see Hero.astro)
+        const plat = navigator.userAgentData?.platform || navigator.platform || '';
+        if (/mac/i.test(plat)) document.documentElement.dataset.platform = 'mac';
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

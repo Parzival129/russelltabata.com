@@ -525,14 +525,15 @@ function syncUrl() {
 
 // ── responsive scale (2D) ────────────────────────────────────
 const wide = matchMedia('(min-width: 961px)');
+const mac = document.documentElement.dataset.platform === 'mac';
 function fit() {
   const d = active();
   const w = Number(d.dataset.w);
   const h = Number(d.dataset.h);
   const availW = stage.clientWidth;
-  // desktop: the flat stage grows to fit the device, so size it by the column
-  // width, capped by the window height (short, wide laptop screens)
-  const availH = wide.matches ? Math.max(380, window.innerHeight * 0.92) : Math.max(380, stage.clientHeight || window.innerHeight * 0.75);
+  // macOS desktop: the flat stage grows to fit the device, so size it by the
+  // column width, capped by the window height (short, wide laptop screens)
+  const availH = mac && wide.matches ? Math.max(380, window.innerHeight * 0.92) : Math.max(380, stage.clientHeight || window.innerHeight * 0.75);
   const s = Math.min(availW / w, availH / h, 1);
   d.style.setProperty('--s', String(s));
   const sc = d.querySelector<HTMLElement>('.device-scale')!;

@@ -269,13 +269,14 @@ const skins = [
     justify-content: center;
     outline: none;
   }
-  /* the flat organizer sets its own height (scaled to the column, see fit() in device.ts) */
-  .stage[data-mode='flat'] {
-    height: auto;
-  }
   @media (min-width: 961px) {
-    /* line its top up with the photo */
-    .frame:has([data-mode='flat']) {
+    /* macOS (short, wide laptop screens): the flat organizer is scaled to the
+       column width and sets its own height (see fit() in device.ts), top-aligned
+       with the photo. Other platforms keep the fixed-height stage. */
+    :global([data-platform='mac']) .stage[data-mode='flat'] {
+      height: auto;
+    }
+    :global([data-platform='mac']) .frame:has([data-mode='flat']) {
       align-self: start;
     }
   }
