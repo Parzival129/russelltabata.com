@@ -269,6 +269,16 @@ const skins = [
     justify-content: center;
     outline: none;
   }
+  /* the flat organizer sets its own height (scaled to the column, see fit() in device.ts) */
+  .stage[data-mode='flat'] {
+    height: auto;
+  }
+  @media (min-width: 961px) {
+    /* line its top up with the photo */
+    .frame:has([data-mode='flat']) {
+      align-self: start;
+    }
+  }
   .gl-wrap {
     position: absolute;
     inset: 0;
