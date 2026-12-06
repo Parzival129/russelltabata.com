@@ -1,6 +1,8 @@
-# russelltabata.com
+# [russelltabata.com](https://russelltabata.com)
 
-Personal site of Russell Tabata — projects, experience and a few interactive toys.
+![screenshot of website](assets/screenshot.png)
+
+Personal site of Russell Tabata
 
 Built with [Astro](https://astro.build) and [three.js](https://threejs.org). Static output, no backend.
 
