@@ -1,0 +1,58 @@
+---
+import '../styles/tokens.css';
+import { profile } from '../data/site';
+import pixelFont from '../assets/fonts/rt-pixel.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = `${profile.name} — Computer Engineering`, description = profile.tagline } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f1eee8" />
+    <script is:inline>
+      // apply the saved (or system) theme before first paint
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('rt-theme'); // throws when storage is blocked
+        } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#151412' : '#f1eee8';
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={pixelFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <slot />
+
+
+    <script>
+      // reveal-on-scroll
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

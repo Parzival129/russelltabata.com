@@ -1,0 +1,88 @@
+---
+import { profile } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+const links = [
+  { k: 'Email', v: profile.email, href: `mailto:${profile.email}`, i: 'mail' },
+  { k: 'GitHub', v: 'Parzival129', href: profile.links.github, i: 'term' },
+  { k: 'LinkedIn', v: 'russell-tabata', href: profile.links.linkedin, i: 'briefcase' },
+  { k: 'Hackaday', v: 'Trs.eity88', href: profile.links.hackaday, i: 'chip' },
+];
+---
+
+<section id="contact" class="sec">
+  <div class="wrap contact">
+    <div class="reveal">
+      <span class="label"><Fragment set:html={pixelIcon('mail', 'lbl-ico')} />07 — Contact</span>
+      <h2 class="display">Let's<br />build<br />something</h2>
+      <span class="jp-sub" lang="ja">連絡先 ・ 一緒に作りましょう</span>
+    </div>
+    <div class="side reveal">
+      <p>Open to internships and co-op roles in CPU design, verification and embedded systems, and always happy to talk about tiny computers.</p>
+      <a class="btn-line" href={`mailto:${profile.email}`}>Get in touch →</a>
+      <ul class="links">
+        {
+          links.map((l) => (
+            <li>
+              <span class="label"><Fragment set:html={pixelIcon(l.i, 'lbl-ico')} />{l.k}</span>
+              <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+                {l.v}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+  h2 {
+    /* the vw cap keeps SOMETHING on one line down to 320px phones */
+    font-size: min(clamp(2.8rem, 5.6vw, 5.4rem), 11.4vw);
+    margin-top: 1.2rem;
+  }
+  .side p {
+    font-size: 1.2rem;
+    line-height: 1.45;
+    margin: 0 0 1.6rem;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 2.4rem 0 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .links li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .links .label {
+    color: var(--ink-soft);
+  }
+  .links a {
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 420px) {
+    .links li {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+  }
+</style>

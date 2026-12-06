@@ -1,0 +1,23 @@
+---
+// The live LCD. Positioned in the parent device's coordinate box
+// (vb = [minX, minY, width, height] of the device viewBox).
+interface Props {
+  rect: [number, number, number, number]; // x, y, w, h in device coords
+  vb: [number, number, number, number];
+  theme: 'organizer' | 'jisho' | 'handheld';
+  z?: number;
+  radius?: number;
+}
+const { rect, vb, theme, z = 14, radius = 4 } = Astro.props;
+const [x, y, w, h] = rect;
+const style = [
+  `left:${((x - vb[0]) / vb[2]) * 100}%`,
+  `top:${((y - vb[1]) / vb[3]) * 100}%`,
+  `width:${(w / vb[2]) * 100}%`,
+  `height:${(h / vb[3]) * 100}%`,
+  `--z:${z}px`,
+  `border-radius:${radius}px`,
+].join(';');
+---
+
+<div class="screen" data-screen data-theme={theme} style={style} aria-live="polite"></div>

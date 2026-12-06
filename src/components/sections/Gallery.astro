@@ -1,0 +1,313 @@
+---
+// Gallery: every image in src/gallery/ shows up here automatically.
+// Caption + date come from the file name — see src/gallery/README.md.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { pixelIcon } from '../../scripts/pixelIcons';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/gallery/*.{jpg,jpeg,JPG,JPEG,png,PNG,webp,avif}', { eager: true });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const photos = await Promise.all(
+  Object.entries(files).map(async ([path, mod]) => {
+    const base = path.split('/').pop()!.replace(/\.[^.]+$/, '');
+    // date at the start ("2024-05-14 robot arm") or a year at the end ("robot arm 2024")
+    const lead = base.match(/^((?:19|20)\d{2})(?:[-_.](\d{1,2}))?(?:[-_.](\d{1,2}))?[\s_-]*(.*)$/);
+    const tail = lead ? null : base.match(/^(.*?)[\s_,-]+((?:19|20)\d{2})$/);
+    const m = lead ?? (tail ? [base, tail[2], undefined, undefined, tail[1]] : null);
+    const year = m ? m[1] : '';
+    const month = m && m[2] ? Number(m[2]) : 0;
+    let text = (m ? m[4] : base).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+    const date = year ? (month ? `${MONTHS[month - 1]} ${year}` : year) : '';
+    const sort = m ? `${m[1]}-${String(m[2] ?? 0).padStart(2, '0')}-${String(m[3] ?? 0).padStart(2, '0')}` : '';
+    // lightbox copy: capped at 1600px (sharp on any normal screen, a fraction of the original's size)
+    const full = await getImage({ src: mod.default, width: Math.min(1600, mod.default.width), format: 'webp', quality: 78 });
+    return { img: mod.default, full: full.src, caption: text, date, sort, name: base };
+  }),
+);
+// newest first; undated photos last, alphabetically
+photos.sort((a, b) => (b.sort || '').localeCompare(a.sort || '') || a.name.localeCompare(b.name));
+const show = photos.length > 0 || import.meta.env.DEV;
+const PREVIEW = 6; // photos visible before "Show all"
+---
+
+{
+  show && (
+    <section id="gallery" class="sec">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div>
+            <span class="label">
+              <Fragment set:html={pixelIcon('camera', 'lbl-ico')} />
+              06 — Gallery
+            </span>
+            <h2 class="display">Camera roll</h2>
+            <span class="jp-sub" lang="ja">写真集</span>
+          </div>
+          <p>Builds, events, and things that didn't fit anywhere else.</p>
+        </div>
+
+        {photos.length === 0 ? (
+          <p class="empty mono">
+            No photos yet — drop images into <code>src/gallery/</code>. (Only visible in dev.)
+          </p>
+        ) : (
+          <ul class="grid" data-gallery>
+            {photos.map((p, i) => (
+              <li class="reveal" data-extra={i >= PREVIEW ? '' : undefined}>
+                <button type="button" class="tile" data-i={i} data-full={p.full} data-caption={p.caption} data-date={p.date} aria-label={`Open photo: ${p.caption || p.name}`}>
+                  <Image src={p.img} alt={p.caption} width={800} widths={[400, 800]} sizes="(max-width: 700px) 50vw, 33vw" loading="lazy" decoding="async" />
+                </button>
+                {(p.caption || p.date) && (
+                  <p class="cap">
+                    <span>{p.caption}</span>
+                    {p.date && <span class="date">{p.date}</span>}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {photos.length > PREVIEW && (
+          <div class="more">
+            <button type="button" data-gallery-more aria-expanded="false" data-more={`Show all ${photos.length} photos ▼`} data-less="Show fewer ▲">
+              Show all {photos.length} photos ▼
+            </button>
+          </div>
+        )}
+      </div>
+
+      <dialog class="lb" data-lightbox aria-label="Photo viewer">
+        <button type="button" class="lb-x" data-lb-close aria-label="Close">✕</button>
+        <button type="button" class="lb-nav prev" data-lb-step="-1" aria-label="Previous photo">◀</button>
+        <figure>
+          <img alt="" data-lb-img />
+          <figcaption>
+            <span data-lb-cap />
+            <span class="date" data-lb-date />
+            <span class="count" data-lb-count />
+          </figcaption>
+        </figure>
+        <button type="button" class="lb-nav next" data-lb-step="1" aria-label="Next photo">▶</button>
+      </dialog>
+    </section>
+  )
+}
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-gallery]');
+  const more = document.querySelector<HTMLButtonElement>('[data-gallery-more]');
+  more?.addEventListener('click', () => {
+    const open = grid!.toggleAttribute('data-expanded');
+    more.setAttribute('aria-expanded', String(open));
+    more.textContent = open ? more.dataset.less! : more.dataset.more!;
+    if (!open) document.getElementById('gallery')!.scrollIntoView({ behavior: 'smooth' });
+  });
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  if (grid && dlg) {
+    const tiles = [...grid.querySelectorAll<HTMLButtonElement>('.tile')];
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const date = dlg.querySelector<HTMLElement>('[data-lb-date]')!;
+    const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + tiles.length) % tiles.length;
+      const t = tiles[cur];
+      img.src = t.dataset.full!;
+      img.alt = t.dataset.caption || '';
+      cap.textContent = t.dataset.caption || '';
+      date.textContent = t.dataset.date || '';
+      count.textContent = `${cur + 1} / ${tiles.length}`;
+    };
+    tiles.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        show(i);
+        dlg.showModal();
+      }),
+    );
+    dlg.querySelectorAll<HTMLElement>('[data-lb-step]').forEach((b) => b.addEventListener('click', () => show(cur + Number(b.dataset.lbStep))));
+    dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => e.target === dlg && dlg.close()); // click backdrop
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+    dlg.addEventListener('close', () => tiles[cur]?.focus());
+  }
+</script>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 3 280px;
+    column-gap: 1.2rem;
+  }
+  .grid li {
+    break-inside: avoid;
+    margin: 0 0 1.4rem;
+  }
+  .grid:not([data-expanded]) li[data-extra] {
+    display: none;
+  }
+  .more {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+  .more::before,
+  .more::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--rule);
+  }
+  .more button {
+    font-family: var(--f-pixel);
+    font-size: 0.9rem;
+    padding: 0.55rem 1.2rem;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .more button:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .tile {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--bg-2);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: zoom-in;
+    box-shadow: 6px 8px 0 rgba(40, 32, 22, 0.16);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tile:hover,
+  .tile:focus-visible {
+    transform: translate(-2px, -3px);
+    box-shadow: 9px 12px 0 rgba(40, 32, 22, 0.2);
+  }
+  .tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .tile :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.6rem 2px 0;
+    font-family: var(--f-pixel);
+    font-size: 0.85rem;
+  }
+  .date {
+    flex: none;
+    color: var(--accent);
+  }
+  .empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    border: 2px dashed var(--rule-strong);
+    color: var(--ink-soft);
+  }
+
+  /* lightbox */
+  .lb {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .lb[open] {
+    display: flex;
+  }
+  .lb::backdrop {
+    background: rgba(24, 20, 16, 0.88);
+  }
+  .lb figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: min(1400px, 86vw);
+  }
+  .lb img {
+    max-width: 100%;
+    max-height: 82vh;
+    border-radius: 8px;
+  }
+  .lb figcaption {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 0.8rem;
+    font-family: var(--f-pixel);
+    color: #f1ece0;
+  }
+  .lb .count {
+    color: rgba(241, 236, 224, 0.5);
+  }
+  .lb button {
+    font-family: var(--f-pixel);
+    color: #f1ece0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+  }
+  .lb button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .lb-nav {
+    width: 48px;
+    height: 48px;
+    flex: none;
+  }
+  .lb-x {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+  }
+  @media (max-width: 700px) {
+    .grid {
+      columns: 2;
+      column-gap: 0.8rem;
+    }
+    .cap {
+      flex-direction: column;
+      gap: 0.1rem;
+      font-size: 0.78rem;
+    }
+    .lb-nav {
+      position: absolute;
+      bottom: 20px;
+    }
+    .lb-nav.prev {
+      left: 20px;
+    }
+    .lb-nav.next {
+      right: 20px;
+    }
+  }
+</style>

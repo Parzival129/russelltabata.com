@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# full-size originals of photos used on the site (kept locally, not published)
+originals/

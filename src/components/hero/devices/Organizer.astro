@@ -1,0 +1,51 @@
+---
+// The electronic organizer, using the original illustration by "IWSE"
+// as-is. On top of it: the live LCD screen and invisible hotspots over
+// the drawn keys (coordinates are in image pixels).
+import Screen from '../Screen.astro';
+import { VB, lcd, hotspots } from '../../../data/organizerLayout';
+---
+
+<div class="device dev-organizer" data-skin="organizer" data-w={VB[2]} data-h={VB[3]} hidden>
+  <div class="device-scale">
+    <svg class="org-svg" viewBox={VB.join(' ')}>
+      <image href="/art/organizer.webp" x="0" y="0" width="1200" height="1200" />
+      <g>
+        {
+          hotspots.map((h) => (
+            <g class="hot" data-action={h.action} role="button" tabindex="0" aria-label={h.aria}>
+              <rect x={h.x - h.w / 2} y={h.y - h.h / 2} width={h.w} height={h.h} rx={h.r} />
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+    <Screen rect={[lcd.x, lcd.y, lcd.w, lcd.h]} vb={VB} theme="organizer" radius={3} />
+  </div>
+</div>
+
+<style>
+  .hot {
+    cursor: pointer;
+    outline: none;
+    pointer-events: auto;
+  }
+  .hot rect {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2.5;
+    transition: fill 0.12s, stroke 0.12s;
+  }
+  .hot:hover rect {
+    fill: rgba(255, 250, 235, 0.14);
+    stroke: rgba(255, 250, 235, 0.55);
+  }
+  .hot:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+  }
+  .hot:global(.pressed) rect {
+    fill: rgba(10, 8, 20, 0.38);
+    stroke: rgba(10, 8, 20, 0.5);
+  }
+</style>

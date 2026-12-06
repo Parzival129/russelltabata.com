@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/hero/Hero.astro';
+import About from '../components/sections/About.astro';
+import Projects from '../components/sections/Projects.astro';
+import Experience from '../components/sections/Experience.astro';
+import Education from '../components/sections/Education.astro';
+import Awards from '../components/sections/Awards.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Contact from '../components/sections/Contact.astro';
+import { profile } from '../data/site';
+---
+
+<Base>
+  <Hero />
+  <main>
+    <About />
+    <Projects />
+    <Experience />
+    <Education />
+    <Awards />
+    <Gallery />
+    <Contact />
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div>
+        <span class="mark mono">RT</span>
+        <p class="foot-name">{profile.name}</p>
+        <p class="foot-sub">Computer Engineering · University of Toronto</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="wrap foot-base mono">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <!-- TODO: confirm the artist's handle and link the original piece -->
+      <span>Organizer design after an illustration by “IWSE” (via Pinterest)</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .foot {
+    background: var(--dark);
+    color: #f1eee8;
+    padding: 4rem 0 2rem;
+  }
+  .foot-grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding-bottom: 3rem;
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.8rem;
+  }
+  .foot-name {
+    margin: 1rem 0 0.2rem;
+    font-weight: 600;
+  }
+  .foot-sub {
+    margin: 0;
+    color: rgba(241, 238, 232, 0.6);
+    font-size: 0.9rem;
+  }
+  .foot nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+  }
+  .foot a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .foot a:hover {
+    color: var(--accent);
+  }
+  .foot-base {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(241, 238, 232, 0.16);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(241, 238, 232, 0.55);
+  }
+</style>

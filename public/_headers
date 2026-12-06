@@ -1,0 +1,14 @@
+# Security headers for hosts that read this file (Netlify, Cloudflare Pages).
+# Other hosts ignore it. The Content-Security-Policy itself ships as a <meta>
+# tag in the page (see astro.config.mjs); these cover what a <meta> tag can't.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# fingerprinted build assets never change
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

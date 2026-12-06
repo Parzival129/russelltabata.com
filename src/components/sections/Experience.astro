@@ -1,0 +1,102 @@
+---
+import { experience } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+const icons = ['chip', 'car'];
+const tints = ['#9fd27d', '#f0a35e'];
+---
+
+<section id="experience" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="label"><Fragment set:html={pixelIcon('briefcase', 'lbl-ico')} />03 — Experience</span>
+        <h2 class="display">Teams</h2>
+        <span class="jp-sub" lang="ja">経歴</span>
+      </div>
+      <p>Student design teams building real silicon and real race cars.</p>
+    </div>
+    <ol class="rows">
+      {
+        experience.map((e, i) => (
+          <li class="row reveal">
+            <span class="idx">
+              <span class="px-tile" style={`--tile:${tints[i % 2]}`} set:html={pixelIcon(icons[i] ?? 'chip')} />
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            </span>
+            <div class="who">
+              <h3>{e.org}</h3>
+              <span class="jp-sub sm" lang="ja">{e.jp}</span>
+              <p class="role">{e.role}</p>
+              <p class="meta mono">
+                {e.dates} · {e.place}
+              </p>
+            </div>
+            <ul class="what">
+              {e.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 1.4fr;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .idx {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .role {
+    margin: 0.3rem 0 0;
+    color: var(--ink-2);
+  }
+  .meta {
+    margin: 0.8rem 0 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .what {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+  }
+  .what li {
+    margin-bottom: 0.55rem;
+  }
+  .what li::marker {
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: 4.5rem 1fr;
+    }
+    .what {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -1,0 +1,1430 @@
+---
+import { projects } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+const list = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+const SHELLS = ['#c3c1ba', '#2f2e34', '#ddd6c6', '#6a7a92'];
+const darkShell = (i: number) => i % SHELLS.length % 2 === 1; // #2f2e34, #6a7a92
+const code = (i: number) => `RT-${String(i + 1).padStart(2, '0')}`;
+---
+
+<section id="projects" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="label"><Fragment set:html={pixelIcon('chip', 'lbl-ico')} /> 02 — Projects</span>
+        <h2 class="display">Selected<br />work</h2>
+        <span class="jp-sub" lang="ja">作品集</span>
+      </div>
+      <p>Every project lives on a cartridge. Pull one from the stack to load it.</p>
+    </div>
+
+    <div class="view-bar">
+      <div class="view-tabs" role="group" aria-label="Project view">
+        <button type="button" data-proj-view="shelf" aria-pressed="true">Cartridges</button>
+        <button type="button" data-proj-view="flow" aria-pressed="false">Cover Flow</button>
+      </div>
+      <span class="view-hint px">◀ ▶ · drag · click to flip</span>
+    </div>
+
+    <div class="bench" data-bench data-view="shelf">
+      <!-- cover flow (alternate view) -->
+      <div class="flow" data-flow hidden>
+        <div class="flow-stage" data-flow-stage tabindex="0" aria-roledescription="carousel" aria-label="Projects. Use left and right arrow keys to browse, Enter to flip.">
+          <span class="cv-sizer" aria-hidden="true"></span>
+          {
+            list.map((p, i) => (
+              <button type="button" class:list={['cover', { dark: darkShell(i) }]} data-i={i} tabindex="-1" aria-label={p.title} style={`--lbl:${p.color};--shell:${SHELLS[i % SHELLS.length]}`}>
+                <span class="cv-inner">
+                  <span class="cv-front">
+                    {p.images?.length ? (
+                      <img src={p.images[0]} alt="" loading="lazy" draggable="false" />
+                    ) : (
+                      <span class="cv-art">
+                        <span class="code">{code(i)}</span>
+                        <span class="cv-art-name">{p.title}</span>
+                        <span class="cv-art-jp" lang="ja">{p.jp}</span>
+                      </span>
+                    )}
+                  </span>
+                  <span class="cv-back">
+                    <span class="cv-back-top">
+                      <span class="code">{code(i)}</span>
+                      <span>{/present/i.test(p.dates) ? "NOW" : p.dates.match(/\d{4}/g)?.at(-1)}</span>
+                    </span>
+                    <b class="cv-back-name">{p.title}</b>
+                    <span class="cv-back-jp" lang="ja">{p.jp}</span>
+                    <span class="cv-back-tech">
+                      {p.tech.slice(0, 5).map((t) => (
+                        <i>{t}</i>
+                      ))}
+                    </span>
+                    <span class="cv-back-foot">▼ details below</span>
+                  </span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="flow-cap" aria-live="polite">
+          <b data-flow-title></b>
+          <span data-flow-sub></span>
+        </div>
+        <div class="flow-ctl">
+          <button type="button" data-flow-step="-1" aria-label="Previous project">◀</button>
+          <input type="range" min="0" max={list.length - 1} step="1" value="0" data-flow-scrub aria-label="Scrub through projects" />
+          <button type="button" data-flow-step="1" aria-label="Next project">▶</button>
+        </div>
+      </div>
+
+      <!-- cartridge stack -->
+      <ol class="stack" aria-label="Project cartridges">
+        {
+          list.map((p, i) => (
+            <li>
+              <button type="button" class="spine" data-slug={p.slug} aria-pressed="false" aria-controls="proj-info" style={`--shell:${SHELLS[i % SHELLS.length]};--lbl:${p.color}`}>
+                <span class="grip" aria-hidden="true" />
+                <span class="lbl">
+                  <span class="code">{code(i)}</span>
+                  <span class="name">{p.title}</span>
+                </span>
+                <span class="yr">{/present/i.test(p.dates) ? "NOW" : p.dates.match(/\d{4}/g)?.at(-1)}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+
+      <!-- the reader: a flat little device with a side slot -->
+      <div class="reader" aria-hidden="true">
+        <!-- the inserted cartridge: a 3D box (front, spine, contacts, sides) -->
+        <div class="cart-in" data-cart-in hidden>
+          <div class="cf">
+            <span class="cf-arrow">▲</span>
+            <div class="cf-lbl">
+              <div class="cf-txt">
+                <span class="code" data-cart-code></span>
+                <span class="cf-name" data-cart-name></span>
+                <span class="cf-jp" lang="ja" data-cart-jp></span>
+              </div>
+            </div>
+            <span class="cf-grip"></span>
+          </div>
+          <div class="cbot">
+            <span class="lbl"><span class="code" data-cart-code></span><span class="name" data-cart-name></span></span>
+          </div>
+          <div class="ctop"><i></i></div>
+          <div class="cside l"></div>
+          <div class="cside r"></div>
+        </div>
+        <div class="body">
+          <div class="slot" />
+          <div class="brand">RT-129 <b>ROM</b></div>
+          <div class="lcd">
+            <canvas width="96" height="72" data-lcd />
+            <p class="lcd-t" data-lcd-t>INSERT ▼</p>
+          </div>
+          <div class="row">
+            <span class="led" data-led />
+            <span class="k" /><span class="k" /><span class="k red" />
+          </div>
+          <div class="grille">{Array.from({ length: 24 }, () => <i />)}</div>
+        </div>
+      </div>
+
+      <!-- info -->
+      <div class="info" id="proj-info" aria-live="polite">
+        <div class="empty" data-empty>
+          <p class="px">← pick a cartridge</p>
+        </div>
+        {
+          list.map((p, i) => (
+            <article data-proj={p.slug} hidden style={`--lbl:${p.color}`}>
+              <figure class="shot">
+                {p.images?.length ? (
+                  <>
+                    <img src={p.images[0]} alt={`${p.title}: project photo`} loading="lazy" data-main />
+                    {p.images.length > 1 && (
+                      <div class="thumbs">
+                        {p.images.map((src, k) => (
+                          <button type="button" data-thumb={src} aria-label={`Image ${k + 1}`} aria-pressed={k === 0 ? 'true' : 'false'}>
+                            <img src={src} alt="" loading="lazy" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div class="label-art" aria-hidden="true">
+                    <span class="la-code">{code(i)}</span>
+                    <span class="la-name">{p.title}</span>
+                    <span class="la-jp">{p.jp}</span>
+                  </div>
+                )}
+              </figure>
+              <div class="meta px">
+                <span>{code(i)}</span>
+                <span>{p.dates}</span>
+              </div>
+              <h3 class="display">{p.title}</h3>
+              <span class="jp-sub sm" lang="ja">{p.jp}</span>
+              <p class="sub">{p.subtitle}</p>
+              <ul class="tech">
+                {p.tech.map((t) => (
+                  <li class="px">{t}</li>
+                ))}
+              </ul>
+              <ul class="pts">
+                {p.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+              <div class="links">
+                {p.repo && (
+                  <a class="btn-line" href={p.repo} target="_blank" rel="noopener">
+                    Source ↗
+                  </a>
+                )}
+                {p.link && (
+                  <a class="btn-line" href={p.link} target="_blank" rel="noopener">
+                    Write-up ↗
+                  </a>
+                )}
+                {p.press?.map((a) => (
+                  <a class="btn-line" href={a.href} target="_blank" rel="noopener">
+                    Article · {a.label} ↗
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const bench = document.querySelector<HTMLElement>('[data-bench]')!;
+  const spines = [...bench.querySelectorAll<HTMLButtonElement>('.spine')];
+  const arts = [...bench.querySelectorAll<HTMLElement>('article[data-proj]')];
+  const cart = bench.querySelector<HTMLElement>('[data-cart-in]')!;
+  const lcd = bench.querySelector<HTMLCanvasElement>('[data-lcd]')!;
+  const lcdT = bench.querySelector<HTMLElement>('[data-lcd-t]')!;
+  const led = bench.querySelector<HTMLElement>('[data-led]')!;
+  const empty = bench.querySelector<HTMLElement>('[data-empty]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = lcd.getContext('2d')!;
+  const GB = ['#0f2a1a', '#2f5d34', '#7fae54', '#d3ecb0'];
+  const readerEl = bench.querySelector<HTMLElement>('.reader')!;
+  const stackEl = bench.querySelector<HTMLElement>('.stack')!;
+  let current = '';
+  let busy = false;
+  // The inserted cartridge is a CW×CH×T box. It hangs under the reader,
+  // its contact edge pushed HIDDEN px up into the bottom slot.
+  const CW = 156;
+  const CH = 176;
+  const BODY_W = 186;
+  const BODY_H = 400;
+  const HIDDEN = 36;
+  const T = 24; // cartridge thickness (the spine face)
+  const P = 'perspective(1100px)';
+  const seatX = (BODY_W - CW) / 2;
+  const seatY = BODY_H - HIDDEN;
+  const tf = (x: number, y: number, sx = 1, sy = 1, rx = 0, rz = 0) =>
+    `${P} translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotateX(${rx}deg) rotateZ(${rz}deg)`;
+  const seated = (dy = 0, o = 1) => ({ transform: tf(seatX, seatY + dy), opacity: o });
+
+  // ── LCD: downsample the cover to a 4-tone green pixel preview ──
+  function lcdClear() {
+    ctx.fillStyle = GB[0];
+    ctx.fillRect(0, 0, lcd.width, lcd.height);
+  }
+  function lcdImage(src: string | undefined, title: string) {
+    lcdClear();
+    if (!src) {
+      ctx.fillStyle = GB[3];
+      ctx.font = '16px "RT Pixel", DotGothic16';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const words = title.toUpperCase().split(' ');
+      words.slice(0, 3).forEach((w, i) => ctx.fillText(w, 48, 36 + (i - (Math.min(words.length, 3) - 1) / 2) * 17));
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.max(lcd.width / img.width, lcd.height / img.height);
+      const w = img.width * s;
+      const h = img.height * s;
+      ctx.drawImage(img, (lcd.width - w) / 2, (lcd.height - h) / 2, w, h);
+      const d = ctx.getImageData(0, 0, lcd.width, lcd.height);
+      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+      // stretch contrast between the 5th and 95th luminance percentiles
+      const lum: number[] = [];
+      for (let i = 0; i < d.data.length; i += 4) lum.push((0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]) / 255);
+      const sorted = [...lum].sort((a, b) => a - b);
+      const lo = sorted[Math.floor(sorted.length * 0.05)];
+      const hi = sorted[Math.floor(sorted.length * 0.95)];
+      for (let i = 0; i < d.data.length; i += 4) {
+        const px = (i / 4) % lcd.width;
+        const py = Math.floor(i / 4 / lcd.width);
+        const l = Math.max(0, Math.min(1, (lum[i / 4] - lo) / Math.max(0.05, hi - lo)));
+        const t = (bayer[(py % 4) * 4 + (px % 4)] / 16 - 0.5) * 0.3;
+        const c = GB[Math.max(0, Math.min(3, Math.round((l + t) * 3)))];
+        d.data[i] = parseInt(c.slice(1, 3), 16);
+        d.data[i + 1] = parseInt(c.slice(3, 5), 16);
+        d.data[i + 2] = parseInt(c.slice(5, 7), 16);
+      }
+      ctx.putImageData(d, 0, 0);
+    };
+    img.src = src;
+  }
+  lcdClear();
+
+  // ── insert / eject ──
+  // the reader is hidden on narrow screens: skip its (invisible) insert animation there
+  const anim = (el: HTMLElement, kf: Keyframe[], ms: number, easing = 'cubic-bezier(.3,.7,.2,1)') =>
+    reduce || !readerEl.getClientRects().length ? Promise.resolve() : el.animate(kf, { duration: ms, easing, fill: 'none' }).finished.then(() => {});
+
+  async function select(slug: string, scroll = false) {
+    const spine = spines.find((s) => s.dataset.slug === slug);
+    if (!spine || busy || slug === current) {
+      if (spine && scroll) bench.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+    busy = true;
+    if (scroll) bench.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    // eject the previous cartridge back to its place
+    if (current) {
+      const prev = spines.find((s) => s.dataset.slug === current)!;
+      led.classList.remove('on');
+      lcdT.textContent = 'EJECT';
+      await anim(cart, [seated(), seated(150, 0)], 280, 'ease-in');
+      cart.hidden = true;
+      prev.classList.remove('out');
+      prev.setAttribute('aria-pressed', 'false');
+    }
+    current = slug;
+    // dress the cartridge to match its spine
+    const art = arts.find((a) => a.dataset.proj === slug)!;
+    const cover = art.querySelector<HTMLImageElement>('[data-main]')?.getAttribute('src') ?? undefined;
+    cart.style.cssText = spine.getAttribute('style') ?? '';
+    cart.querySelectorAll('[data-cart-code]').forEach((e) => (e.textContent = spine.querySelector('.code')!.textContent));
+    cart.querySelectorAll('[data-cart-name]').forEach((e) => (e.textContent = spine.querySelector('.name')!.textContent));
+    cart.querySelector('[data-cart-jp]')!.textContent = art.querySelector('.jp-sub')?.textContent ?? '';
+    const from = spine.getBoundingClientRect();
+    cart.hidden = false;
+    cart.style.transform = seated().transform;
+    const to = readerEl.getBoundingClientRect();
+    spine.classList.add('out');
+    spine.setAttribute('aria-pressed', 'true');
+    // horizontal strip (narrow screens): bring the chosen cartridge into view without moving the page
+    if (stackEl.scrollWidth > stackEl.clientWidth) stackEl.scrollTo({ left: stackEl.scrollLeft + spine.getBoundingClientRect().left - stackEl.getBoundingClientRect().left - 8, behavior: reduce ? 'auto' : 'smooth' });
+    // start edge-on: the box tipped 90° so its spine face sits exactly over the clicked spine
+    const x0 = from.left + from.width / 2 - to.left - CW / 2;
+    const y0 = from.top + from.height / 2 - to.top - CH / 2;
+    const sx0 = from.width / CW;
+    const sy0 = from.height / T;
+    lcdT.textContent = 'LOADING';
+    lcdClear();
+    // pull out, tip up to face-on while travelling, then push into the slot
+    await anim(
+      cart,
+      [
+        { transform: tf(x0, y0, sx0, sy0, 90), offset: 0 },
+        { transform: tf(x0 + 30, y0 - 10, sx0 * 0.9, sy0 * 0.9, 80, -2), offset: 0.14 },
+        { transform: tf((x0 + seatX) / 2, Math.max(y0, seatY) + 80, 1.05, 1.05, 25, -6), offset: 0.5 },
+        { transform: tf(seatX, seatY + 70, 1, 1, 0, 0), offset: 0.78 },
+        { ...seated(), offset: 1 },
+      ],
+      1050,
+    );
+    led.classList.add('on');
+    lcdImage(cover, spine.querySelector('.name')!.textContent!);
+    lcdT.textContent = spine.querySelector('.code')!.textContent!;
+    showInfo(slug);
+    busy = false;
+  }
+
+  // reveal one project's info panel (shared by both views)
+  let shown = '';
+  function showInfo(slug: string) {
+    if (slug === shown) return;
+    shown = slug;
+    const art = arts.find((a) => a.dataset.proj === slug)!;
+    empty.hidden = true;
+    arts.forEach((a) => (a.hidden = a !== art));
+    if (!reduce) art.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+
+  spines.forEach((s) => s.addEventListener('click', () => select(s.dataset.slug!)));
+  bench.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-thumb]');
+    if (!t) return;
+    const art = t.closest('article')!;
+    art.querySelector<HTMLImageElement>('[data-main]')!.src = t.dataset.thumb!;
+    if (view === 'flow') covers[target]?.querySelector('img')?.setAttribute('src', t.dataset.thumb!);
+    art.querySelectorAll('[data-thumb]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+  });
+
+  // deep links from the hero device: #/projects/<slug>
+  function sync() {
+    const m = location.hash.match(/^#\/projects\/([\w-]+)/);
+    if (!m) return;
+    if (view === 'flow') {
+      const i = slugs.indexOf(m[1]);
+      if (i < 0) return;
+      flowGo(i);
+      bench.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    } else select(m[1], true);
+  }
+  // ── cover flow ──────────────────────────────────────────────
+  // Covers sit on a perspective stage. `pos` is a continuous index that
+  // eases toward `target`; every frame each cover is placed from its
+  // distance to `pos`: the centre faces you, the rest fold away at ~70°.
+  const flow = bench.querySelector<HTMLElement>('[data-flow]')!;
+  const stageEl = flow.querySelector<HTMLElement>('[data-flow-stage]')!;
+  const covers = [...stageEl.querySelectorAll<HTMLButtonElement>('.cover')];
+  const scrub = flow.querySelector<HTMLInputElement>('[data-flow-scrub]')!;
+  const capTitle = flow.querySelector<HTMLElement>('[data-flow-title]')!;
+  const capSub = flow.querySelector<HTMLElement>('[data-flow-sub]')!;
+  const slugs = spines.map((s) => s.dataset.slug!);
+  const subs = arts.map((a) => a.querySelector('.sub')?.textContent ?? '');
+  const ANGLE = 70; // side covers' rotation
+  let view: 'shelf' | 'flow' = 'shelf';
+  let pos = 0;
+  let target = 0;
+  let raf = 0;
+  let flipped = -1;
+
+  // Side covers are uniform squares; the focused one morphs to its photo's
+  // aspect ratio (no cropping), bottom-aligned on the floor.
+  const sizer = stageEl.querySelector<HTMLElement>('.cv-sizer')!;
+  const MAX_W = 1.6; // widest a landscape cover may grow, × the square size
+  const aspect = covers.map(() => 1);
+  covers.forEach((c, i) => {
+    const img = c.querySelector('img');
+    if (!img) return;
+    const read = () => {
+      if (!img.naturalWidth) return;
+      aspect[i] = img.naturalWidth / img.naturalHeight;
+      if (view === 'flow') layout();
+    };
+    // re-measured on every load, so swapping the photo (thumbnails) reshapes the cover
+    img.addEventListener('load', read);
+    if (img.complete) read();
+  });
+  // the focused size for cover i at base size cv
+  const fitted = (i: number, cv: number) => {
+    const a = aspect[i];
+    const fw = a >= 1 ? Math.min(cv * a, cv * MAX_W) : cv * a;
+    return [fw, fw / a];
+  };
+
+  function layout() {
+    const w = sizer.offsetWidth;
+    const side = w * 0.72; // centre → first side cover
+    const gap = w * 0.24; // between stacked side covers
+    // a wide focused cover pushes its neighbours out by its extra half-width
+    const near = Math.max(0, Math.min(covers.length - 1, Math.round(pos)));
+    const nearK = 1 - Math.min(1, Math.abs(near - pos));
+    const push = Math.max(0, (fitted(near, w)[0] - w) / 2) * nearK;
+    covers.forEach((c, i) => {
+      const d = i - pos;
+      const ad = Math.abs(d);
+      const t = Math.min(ad, 1); // 0 at centre → 1 once fully folded
+      const s = Math.sign(d);
+      const k = 1 - t; // how "focused" this cover is
+      const [fw, fh] = fitted(i, w);
+      const cw = w + (fw - w) * k;
+      const ch = w + (fh - w) * k;
+      c.style.width = `${cw.toFixed(1)}px`;
+      c.style.height = `${ch.toFixed(1)}px`;
+      c.style.marginLeft = `${(-cw / 2).toFixed(1)}px`;
+      c.style.top = `${(w - ch).toFixed(1)}px`;
+      const x = s * (t * (side + push) + Math.max(0, ad - 1) * gap);
+      c.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${(-t * w * 0.6).toFixed(1)}px) rotateY(${(-s * t * ANGLE).toFixed(2)}deg)`;
+      c.style.zIndex = String(1000 - Math.round(ad * 10));
+      c.style.opacity = ad > 7 ? '0' : '1';
+      c.style.visibility = ad > 8 ? 'hidden' : 'visible';
+    });
+  }
+  function tick() {
+    pos += (target - pos) * (reduce ? 1 : 0.16);
+    if (Math.abs(target - pos) < 0.001) pos = target;
+    layout();
+    raf = pos === target ? 0 : requestAnimationFrame(tick);
+  }
+  const animate = () => (raf ||= requestAnimationFrame(tick));
+
+  function flowGo(i: number) {
+    i = Math.max(0, Math.min(covers.length - 1, Math.round(i)));
+    if (flipped >= 0 && flipped !== i) flip(-1);
+    target = i;
+    // fetch the focused cover and its neighbours now (they're lazy by default)
+    for (let k = i - 2; k <= i + 2; k++) covers[k]?.querySelector('img')?.setAttribute('loading', 'eager');
+    scrub.value = String(i);
+    covers.forEach((c, k) => c.toggleAttribute('aria-current', k === i));
+    capTitle.textContent = spines[i].querySelector('.name')!.textContent;
+    capSub.textContent = subs[i];
+    showInfo(slugs[i]);
+    animate();
+  }
+  function flip(i: number) {
+    covers.forEach((c, k) => c.classList.toggle('flipped', k === i));
+    flipped = i;
+  }
+
+  // clicks: a side cover comes to the centre; the centre one flips
+  covers.forEach((c, i) =>
+    c.addEventListener('click', () => {
+      if (dragged) return;
+      if (i === target) flip(flipped === i ? -1 : i);
+      else flowGo(i);
+    }),
+  );
+  flow.querySelectorAll<HTMLButtonElement>('[data-flow-step]').forEach((b) => b.addEventListener('click', () => flowGo(target + Number(b.dataset.flowStep))));
+  scrub.addEventListener('input', () => flowGo(Number(scrub.value)));
+  stageEl.addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') flowGo(target + (k === 'ArrowLeft' ? -1 : 1));
+    else if (k === 'Home' || k === 'End') flowGo(k === 'Home' ? 0 : covers.length - 1);
+    else if (k === 'Enter' || k === ' ') flip(flipped === target ? -1 : target);
+    else return;
+    e.preventDefault();
+  });
+  // horizontal trackpad / shift+wheel; vertical wheel keeps scrolling the page
+  let wheelAcc = 0;
+  stageEl.addEventListener(
+    'wheel',
+    (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault();
+      wheelAcc += dx;
+      if (Math.abs(wheelAcc) > 50) {
+        flowGo(target + Math.sign(wheelAcc));
+        wheelAcc = 0;
+      }
+    },
+    { passive: false },
+  );
+  // drag / swipe: the strip follows the pointer, then snaps with a flick
+  // (pointer capture only starts once it's really a drag, so plain clicks
+  // still land on the cover underneath)
+  let down = false;
+  let dragX = 0;
+  let dragPos = 0;
+  let dragged = false;
+  let lastX = 0;
+  let lastT = 0;
+  let vel = 0;
+  stageEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    down = true;
+    dragX = lastX = e.clientX;
+    lastT = e.timeStamp;
+    dragPos = pos;
+    dragged = false;
+    vel = 0;
+  });
+  stageEl.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - dragX;
+    if (!dragged && Math.abs(dx) > 6) {
+      dragged = true;
+      stageEl.setPointerCapture(e.pointerId);
+    }
+    if (!dragged) return;
+    const unit = covers[0].offsetWidth * 0.5;
+    pos = target = Math.max(-0.4, Math.min(covers.length - 0.6, dragPos - dx / unit));
+    vel = (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT);
+    lastX = e.clientX;
+    lastT = e.timeStamp;
+    layout();
+  });
+  const endDrag = (e: PointerEvent) => {
+    down = false;
+    if (!dragged) return;
+    if (stageEl.hasPointerCapture(e.pointerId)) stageEl.releasePointerCapture(e.pointerId);
+    flowGo(pos - Math.max(-3, Math.min(3, vel * 1.2))); // a flick carries up to 3 covers further
+    setTimeout(() => (dragged = false)); // swallow the click that ends a drag
+  };
+  stageEl.addEventListener('pointerup', endDrag);
+  stageEl.addEventListener('pointercancel', endDrag);
+  new ResizeObserver(() => view === 'flow' && layout()).observe(stageEl);
+
+  // ── view toggle (remembered) ────────────────────────────────
+  const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-proj-view]')];
+  function setView(v: 'shelf' | 'flow', userAction = false) {
+    view = v;
+    bench.dataset.view = v;
+    flow.hidden = v !== 'flow';
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.projView === v)));
+    if (userAction) {
+      try {
+        localStorage.setItem('rt-proj-view', v);
+      } catch {}
+    }
+    if (v === 'flow') {
+      const i = Math.max(0, slugs.indexOf(current || shown));
+      pos = i;
+      flowGo(i);
+      layout();
+    } else if (shown && shown !== current) select(shown); // plug in whatever was on screen
+  }
+  viewBtns.forEach((b) => b.addEventListener('click', () => b.dataset.projView !== view && setView(b.dataset.projView as 'shelf' | 'flow', true)));
+  let savedView: string | null = null;
+  try {
+    savedView = localStorage.getItem('rt-proj-view');
+  } catch {}
+  if (savedView === 'flow') setView('flow');
+
+  addEventListener('hashchange', sync);
+  if (location.hash.startsWith('#/projects/')) sync();
+  else {
+    // load the first cartridge once the bench comes into view
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (!current && view === 'shelf') setTimeout(() => select(spines[0].dataset.slug!), 250);
+    }, { threshold: 0.35 });
+    io.observe(bench);
+  }
+</script>
+
+<style>
+  .bench {
+    display: grid;
+    grid-template-columns: 280px 186px 1fr;
+    gap: 0 clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  #projects {
+    overflow-x: clip; /* the cover-flow strip runs edge to edge */
+  }
+  /* ── view toggle ── */
+  .view-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin: -1rem 0 1.8rem;
+  }
+  .view-tabs {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+  }
+  .view-tabs button {
+    border: 0;
+    border-right: 1px solid var(--rule-strong);
+    background: transparent;
+    padding: 0.55rem 1rem;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .view-tabs button:last-child {
+    border-right: 0;
+  }
+  .view-tabs button:hover {
+    background: var(--bg-2);
+  }
+  .view-tabs button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .view-hint {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    display: none;
+  }
+  .view-bar:has(+ [data-view='flow']) .view-hint {
+    display: inline;
+  }
+
+  /* ── cover flow ── */
+  .bench[data-view='flow'] {
+    grid-template-columns: 1fr;
+  }
+  .bench[data-view='flow'] .stack,
+  .bench[data-view='flow'] .reader {
+    display: none;
+  }
+  .bench[data-view='flow'] .info {
+    width: min(100%, 780px);
+    margin: 0 auto;
+    min-height: 0;
+  }
+  /* the centred cover already shows the main image */
+  .bench[data-view='flow'] .shot > img,
+  .bench[data-view='flow'] .shot > .label-art {
+    display: none;
+  }
+  .flow {
+    --cv: clamp(220px, 32vw, 440px); /* cover size */
+    margin: 0 calc(50% - 50vw) 2.4rem; /* full window width */
+    overflow: hidden;
+    padding: 1rem 0 0;
+  }
+  .flow[hidden] {
+    display: none;
+  }
+  .flow-stage {
+    position: relative;
+    /* room for the cover plus a short reflection */
+    height: calc(var(--cv) * 1.16);
+    perspective: calc(var(--cv) * 3.4);
+    perspective-origin: 50% 35%;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .flow-stage:active {
+    cursor: grabbing;
+  }
+  .flow-stage:focus-visible .cover[aria-current] .cv-inner {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .cv-sizer {
+    position: absolute;
+    width: var(--cv);
+    visibility: hidden;
+  }
+  .cover {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: var(--cv);
+    height: var(--cv);
+    margin-left: calc(var(--cv) / -2);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    will-change: transform;
+    /* glossy-floor reflection */
+    -webkit-box-reflect: below 2px linear-gradient(transparent 82%, rgba(255, 255, 255, 0.3));
+  }
+  .cv-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .cover.flipped .cv-inner {
+    transform: rotateY(180deg);
+  }
+  .cv-front,
+  .cv-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .cv-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  /* projects without photos: a label in the cartridge's colour */
+  .cv-art {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 9%;
+    text-align: left;
+    color: #1a1916;
+    background:
+      radial-gradient(circle, rgba(0, 0, 0, 0.12) 1.2px, transparent 1.6px) 0 0 / 12px 12px,
+      var(--lbl);
+  }
+  .cv-art .code {
+    align-self: flex-start;
+  }
+  .cv-art-name {
+    font-family: var(--f-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: calc(var(--cv) * 0.11);
+    line-height: 1;
+  }
+  .cv-art-jp {
+    font-family: var(--f-pixel);
+    font-size: calc(var(--cv) * 0.055);
+  }
+  /* the back: a cartridge back label */
+  .cv-back {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8% 9%;
+    text-align: left;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.12), transparent),
+      var(--shell);
+    color: #1a1916;
+    font-family: var(--f-pixel);
+  }
+  .cv-back-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: calc(var(--cv) * 0.045);
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.2);
+  }
+  .cv-back-name {
+    font-weight: 400;
+    font-size: calc(var(--cv) * 0.085);
+    line-height: 1.1;
+    padding: 6px 8px;
+    background: var(--lbl);
+    border-radius: 2px;
+  }
+  .cv-back-jp {
+    font-size: calc(var(--cv) * 0.045);
+    opacity: 0.75;
+  }
+  .cv-back-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+  }
+  .cv-back-tech i {
+    font-style: normal;
+    font-size: calc(var(--cv) * 0.04);
+    padding: 1px 5px;
+    background: #1a1916;
+    color: #f1eee8;
+  }
+  .cv-back-foot {
+    font-size: calc(var(--cv) * 0.04);
+    opacity: 0.6;
+  }
+  /* dark backs: light ink */
+  .cover.dark .cv-back {
+    color: #f1eee8;
+  }
+  .cover.dark .cv-back-name {
+    color: #1a1916;
+  }
+  .flow-cap {
+    text-align: center;
+    min-height: 3.2rem;
+    margin-top: -0.4rem;
+  }
+  .flow-cap b {
+    display: block;
+    font-family: var(--f-display);
+    font-stretch: 112%;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+  }
+  .flow-cap span {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .flow-ctl {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: min(560px, 86%);
+    margin: 0.8rem auto 0;
+  }
+  .flow-ctl button {
+    flex: none;
+    width: 38px;
+    height: 30px;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .flow-ctl button:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  /* scrubber: a slim track with a pill thumb */
+  .flow-ctl input {
+    flex: 1;
+    appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-2);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+  .flow-ctl input::-webkit-slider-thumb {
+    appearance: none;
+    width: 46px;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--ink);
+    border: 2px solid var(--bg);
+  }
+  .flow-ctl input::-moz-range-thumb {
+    width: 42px;
+    height: 10px;
+    border-radius: 6px;
+    background: var(--ink);
+    border: 2px solid var(--bg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cv-inner {
+      transition: none;
+    }
+  }
+
+  /* ── cartridge stack ── */
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .spine {
+    --h: 46px;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: var(--h);
+    padding: 5px 10px 5px 6px;
+    gap: 8px;
+    border: 0;
+    border-radius: 4px 12px 12px 4px;
+    background: var(--shell);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+      0 2px 0 rgba(0, 0, 0, 0.12),
+      0 6px 14px -8px rgba(40, 30, 20, 0.5);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+  }
+  .spine:hover {
+    transform: translateX(10px);
+  }
+  .spine:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .spine.out {
+    opacity: 0.22;
+    transform: translateX(28px);
+    box-shadow: none;
+    background: transparent;
+    outline: 1.5px dashed var(--rule-strong);
+    outline-offset: -2px;
+  }
+  .spine.out > * {
+    visibility: hidden;
+  }
+  .grip {
+    width: 16px;
+    flex: none;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px);
+    opacity: 0.8;
+  }
+  .lbl {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 2px;
+    background: var(--lbl);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    color: #1a1916;
+  }
+  .code {
+    font-family: var(--f-pixel);
+    font-size: 0.68rem;
+    padding: 1px 4px;
+    background: #1a1916;
+    color: #f1eee8;
+  }
+  .name {
+    font-family: var(--f-pixel);
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .yr {
+    align-self: center;
+    font-family: var(--f-pixel);
+    font-size: 0.75rem;
+    color: color-mix(in srgb, var(--shell) 30%, #888);
+  }
+
+  /* ── the reader ── */
+  .reader {
+    position: relative;
+    height: 540px;
+  }
+  /* ── the 3D cartridge ── */
+  .cart-in {
+    --T: 24px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 156px;
+    height: 176px;
+    z-index: 1;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+  }
+  .cart-in[hidden] {
+    display: none;
+  }
+  .cart-in > div {
+    position: absolute;
+    backface-visibility: hidden;
+  }
+  /* front face */
+  .cf {
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 12px 10px;
+    border-radius: 6px 6px 14px 6px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.16), transparent 40%),
+      var(--shell);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.35),
+      inset -3px -4px 0 rgba(0, 0, 0, 0.18),
+      inset 0 22px 0 -20px rgba(0, 0, 0, 0.2);
+    transform: translateZ(calc(var(--T) / 2));
+  }
+  /* moulded line + arrow near the contact edge */
+  .cf::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 18px;
+    height: 2px;
+    background: rgba(0, 0, 0, 0.18);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .cf-arrow {
+    position: absolute;
+    top: 3px;
+    left: 12px;
+    font-size: 0.6rem;
+    color: rgba(0, 0, 0, 0.35);
+  }
+  .cf-lbl {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--lbl);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #1a1916;
+  }
+  .cf-txt {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 9px;
+    min-width: 0;
+  }
+  .cf-txt .code {
+    align-self: flex-start;
+  }
+  .cf-name {
+    font-family: var(--f-pixel);
+    font-size: 1.15rem;
+    line-height: 1.1;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .cf-jp {
+    font-family: var(--f-pixel);
+    font-size: 0.62rem;
+    opacity: 0.7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-grip {
+    height: 12px;
+    margin: 8px 18px 0;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 3px, transparent 3px 7px);
+    border-radius: 2px;
+  }
+  /* bottom face = the spine you see in the stack */
+  .cbot {
+    left: 0;
+    top: calc(100% - var(--T) / 2);
+    width: 100%;
+    height: var(--T);
+    display: flex;
+    padding: 3px 6px;
+    border-radius: 3px;
+    background: var(--shell);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    transform: rotateX(-90deg);
+  }
+  .cbot .lbl {
+    padding: 0 6px;
+    gap: 5px;
+  }
+  .cbot .code {
+    font-size: 0.5rem;
+  }
+  .cbot .name {
+    font-size: 0.66rem;
+  }
+  /* top face: the edge connector */
+  .ctop {
+    left: 0;
+    top: calc(var(--T) / -2);
+    width: 100%;
+    height: var(--T);
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--shell) 80%, #000);
+    transform: rotateX(90deg);
+  }
+  .ctop i {
+    width: 80%;
+    height: 50%;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #d8b45a 0 4px, #6b5a2e 4px 6px);
+  }
+  .cside {
+    top: 0;
+    width: var(--T);
+    height: 100%;
+    background: color-mix(in srgb, var(--shell) 78%, #000);
+  }
+  .cside.l {
+    left: calc(var(--T) / -2);
+    transform: rotateY(-90deg);
+  }
+  .cside.r {
+    left: calc(100% - var(--T) / 2);
+    transform: rotateY(90deg);
+    background: color-mix(in srgb, var(--shell) 65%, #000);
+  }
+  .body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 186px;
+    height: 400px;
+    z-index: 2;
+    padding: 22px 18px;
+    border-radius: 22px 22px 30px 30px;
+    background: linear-gradient(160deg, #ebe5d6, #d8d0bd);
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.6),
+      inset -3px -4px 0 rgba(0, 0, 0, 0.1),
+      0 26px 40px -24px rgba(40, 30, 20, 0.55),
+      0 3px 0 #bdb4a0;
+  }
+  .slot {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 168px;
+    height: 14px;
+    margin-left: -84px;
+    border-radius: 4px;
+    background: #1d1c22;
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1);
+  }
+  .brand {
+    font-family: var(--f-pixel);
+    font-size: 0.75rem;
+    color: #5c5649;
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+  .brand b {
+    font-weight: 400;
+    color: #fff;
+    background: var(--accent);
+    padding: 0 4px;
+  }
+  .lcd {
+    margin-top: 14px;
+    padding: 10px;
+    border-radius: 10px 10px 22px 10px;
+    background: #2b2a31;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .lcd canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    image-rendering: pixelated;
+    border-radius: 2px;
+  }
+  .lcd-t {
+    margin: 6px 0 0;
+    font-family: var(--f-pixel);
+    font-size: 0.75rem;
+    color: #9fd27d;
+    letter-spacing: 0.08em;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #6f6a5e;
+    margin-right: auto;
+  }
+  .led.on {
+    background: #5be27d;
+    box-shadow: 0 0 10px #5be27d;
+  }
+  .k {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #3a3941;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 2px 0 rgba(0, 0, 0, 0.15);
+  }
+  .k.red {
+    background: var(--accent);
+  }
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+    margin-top: 28px;
+    padding: 0 12px;
+  }
+  .grille i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #b4ab97;
+  }
+
+  /* ── info ── */
+  .info {
+    min-height: 440px;
+  }
+  .empty {
+    display: grid;
+    place-items: center;
+    height: 380px;
+    border: 1.5px dashed var(--rule-strong);
+    color: var(--ink-soft);
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .px {
+    font-family: var(--f-pixel);
+  }
+  .shot {
+    margin: 0 0 1.2rem;
+  }
+  /* photos fill the width at their natural proportions: never cropped */
+  .shot > img {
+    aspect-ratio: auto !important;
+    height: auto;
+  }
+  .shot > img,
+  .label-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--bg-2);
+    box-shadow: 0 18px 40px -28px rgba(40, 30, 20, 0.6);
+  }
+  .thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .thumbs button {
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+  }
+  .thumbs button[aria-pressed='true'] {
+    border-color: var(--ink);
+    opacity: 1;
+  }
+  .thumbs img {
+    display: block;
+    width: 72px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+  .label-art {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle, rgba(0, 0, 0, 0.12) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+      var(--lbl);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.4rem 1.6rem;
+    color: #1a1916;
+  }
+  .la-code {
+    position: absolute;
+    top: 1.2rem;
+    left: 1.6rem;
+    font-family: var(--f-pixel);
+    background: #1a1916;
+    color: #f1eee8;
+    padding: 2px 8px;
+  }
+  .la-name {
+    font-family: var(--f-pixel);
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+    line-height: 1;
+  }
+  .la-jp {
+    position: absolute;
+    top: 1rem;
+    right: 1.4rem;
+    font-family: var(--f-pixel);
+    font-size: 4rem;
+    line-height: 1;
+    opacity: 0.18;
+    writing-mode: vertical-rl;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+  .info h3 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    margin: 0.4rem 0 0.4rem;
+  }
+  .sub {
+    font-size: 1.1rem;
+    margin: 0.7rem 0 1rem;
+  }
+  .tech {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    margin: 0 0 1.2rem;
+  }
+  .tech li {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .pts {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+  }
+  .pts li {
+    margin-bottom: 0.5rem;
+  }
+  .pts li::marker {
+    content: '▸  ';
+    color: var(--accent);
+  }
+  .links {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 1.4rem;
+  }
+
+  @media (max-width: 1100px) {
+    .bench {
+      grid-template-columns: 250px 1fr;
+    }
+    .reader {
+      display: none;
+    }
+    /* no reader to hold it: the chosen cartridge stays in the stack, highlighted */
+    .spine.out {
+      opacity: 1;
+      transform: translateX(10px);
+      background: var(--shell);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .spine.out > * {
+      visibility: visible;
+    }
+  }
+  @media (max-width: 700px) {
+    .bench {
+      grid-template-columns: 1fr;
+    }
+    .view-hint {
+      display: none !important;
+    }
+    .stack {
+      flex-direction: row;
+      overflow-x: auto;
+      padding: 6px 8px 14px;
+      margin-bottom: 1.2rem;
+      scroll-snap-type: x mandatory;
+    }
+    .stack li {
+      flex: 0 0 210px;
+      scroll-snap-align: start;
+    }
+    .spine:hover {
+      transform: none;
+    }
+    .spine.out {
+      transform: none;
+    }
+    .code {
+      white-space: nowrap;
+    }
+  }
+</style>

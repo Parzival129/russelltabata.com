@@ -1,0 +1,524 @@
+---
+import { about, skills, profile, stack } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+
+---
+
+<section id="about" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="label"><Fragment set:html={pixelIcon('person', 'lbl-ico')} />01 — About</span>
+        <h2 class="display">Hardware,<br />all the way down</h2>
+        <span class="jp-sub" lang="ja">自己紹介</span>
+      </div>
+      <p>{about.lead}</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="intro reveal">
+        {about.intro.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="status reveal" aria-label="Quick facts">
+        <div class="st-bar"><span>whoami</span><span>RT-129</span></div>
+        <div class="st-body">
+          <div class="st-face" aria-hidden="true"><Fragment set:html={pixelIcon('person', 'st-ico')} /></div>
+          <dl>
+            {
+              about.facts.map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="st-foot"><span>▶ {profile.location ?? 'Toronto, ON'}</span><span class="blink">_</span></div>
+      </div>
+    </div>
+
+    <figure class="xp" data-xp>
+      <div class="xp-stage" data-xp-stage aria-label="Exploded 3D view of a handheld computer. Drag to rotate; click a layer to highlight it."></div>
+      <svg class="xp-lines" data-xp-lines aria-hidden="true"></svg>
+      <ol class="xp-labels">
+        {
+          stack.map((lv, i) => (
+            <li class="xp-l" data-xp-label tabindex="-1" style={`--d:${i}`}>
+              <div class="xp-head">
+                <span class="xp-n">{String(stack.length - i).padStart(2, '0')}</span>
+                <b>{lv.name}</b>
+                <span class="jp-sub sm" lang="ja">{lv.jp}</span>
+              </div>
+              <p class="xp-blurb">{lv.blurb}</p>
+              <ul class="xp-items">
+                {lv.items.map((it) => (
+                  <li>
+                    <a href={it.href} class={it.team ? 'team' : ''}>
+                      {it.label}
+                      {it.note && <small>{it.note}</small>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+      <figcaption>
+        <span>Fig. 02 — Everything I've built, by layer</span>
+        <span class="xp-ctl">
+          <button type="button" data-xp-toggle class="only-gl">Assemble</button>
+          <span class="only-gl">drag to rotate · click a layer</span>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="skills reveal">
+      {
+        Object.entries(skills).map(([group, list]) => (
+          <div class="skill-col">
+            <h3 class="label">{group}</h3>
+            <ul class="caps">
+              {list.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div id="heritage" class="heritage reveal">
+      <div class="her-text">
+        <span class="label"><Fragment set:html={pixelIcon('heart', 'lbl-ico')} />Heritage</span>
+        <h3 class="display">{about.heritage.title}</h3>
+        <span class="jp-sub" lang="ja">{about.heritage.titleJp}</span>
+        {about.heritage.body.map((p) => <p>{p}</p>)}
+        <span class="seal" lang="ja" aria-label={`Family name ${profile.surnameKanji}`}>{profile.surnameKanji}</span>
+      </div>
+      <figure class="her-photo">
+        <img src={about.heritage.photo.src} alt={about.heritage.photo.alt} width="1600" height="1067" loading="lazy" />
+        <figcaption class="mono">{about.heritage.photo.caption}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-xp]')!;
+  const stageEl = root.querySelector<HTMLElement>('[data-xp-stage]')!;
+  const toggle = root.querySelector<HTMLButtonElement>('[data-xp-toggle]')!;
+  const gl = (() => {
+    try {
+      return !!document.createElement('canvas').getContext('webgl2');
+    } catch {
+      return false;
+    }
+  })();
+  if (gl) {
+    root.classList.add('has-gl');
+    let api: Awaited<ReturnType<typeof import('../../scripts/three/exploded').mountExploded>> | null = null;
+    const load = new IntersectionObserver(
+      async ([e]) => {
+        if (!e.isIntersecting || api) return;
+        load.disconnect();
+        const { mountExploded } = await import('../../scripts/three/exploded');
+        api = await mountExploded(stageEl, root);
+        // pull the layers apart once most of the figure is on screen
+        const show = new IntersectionObserver(
+          ([v]) => {
+            if (v.isIntersecting) {
+              api!.explode(true);
+              show.disconnect();
+            }
+          },
+          { threshold: 0.45 },
+        );
+        show.observe(root);
+      },
+      { rootMargin: '300px' },
+    );
+    load.observe(root);
+    toggle.addEventListener('click', () => {
+      if (!api) return;
+      api.toggle();
+      toggle.textContent = api.exploded() ? 'Assemble' : 'Explode';
+    });
+  }
+</script>
+
+<style>
+  #about {
+    overflow-x: clip; /* the 3D canvas bleeds past its box */
+  }
+  /* ── exploded view ── */
+  .xp {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0 2rem;
+    margin: clamp(3rem, 6vw, 5rem) 0 0;
+  }
+  .xp-stage {
+    position: relative;
+    height: clamp(560px, 82vh, 760px);
+  }
+  .xp:not(.has-gl) {
+    grid-template-columns: 1fr;
+  }
+  .xp:not(.has-gl) .xp-stage,
+  .xp:not(.has-gl) .xp-lines,
+  .only-gl {
+    display: none;
+  }
+  .has-gl .only-gl {
+    display: inline;
+  }
+  .xp-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .xp[data-exploded] .xp-lines {
+    opacity: 1;
+  }
+  .xp-lines :global(path) {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    transition: stroke 0.2s;
+  }
+  .xp-lines :global(circle) {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .xp-lines :global(.on) {
+    stroke: var(--accent) !important;
+    stroke-width: 1.6;
+  }
+  .xp-labels {
+    list-style: none;
+    margin: 0;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.6rem;
+    position: relative;
+    z-index: 3;
+  }
+  .has-gl .xp-l {
+    opacity: 0;
+    transform: translateX(12px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .has-gl .xp-l:nth-child(n) {
+    transition-delay: calc(var(--d, 0) * 60ms);
+  }
+  .xp[data-exploded] .xp-l {
+    opacity: 1;
+    transform: none;
+  }
+  .xp-l {
+    padding: 0.35rem 0.6rem;
+    border-left: 2px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .xp-l.on {
+    border-left-color: var(--accent);
+    background: rgba(226, 72, 28, 0.05);
+  }
+  .xp-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .xp-head .jp-sub {
+    margin: 0;
+  }
+  .xp-n {
+    font-family: var(--f-pixel);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .xp-head b {
+    font-family: var(--f-display);
+    font-stretch: 112%;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+  .xp-blurb {
+    margin: 0.1rem 0 0.35rem 1.9rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .xp-items {
+    list-style: none;
+    margin: 0 0 0 1.9rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .xp-items a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    transition: background 0.15s, color 0.15s;
+  }
+  .xp-items a small {
+    font-family: var(--f-pixel);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+  .xp-items a.team {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .xp-items a:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .xp-items a:hover small {
+    color: inherit;
+  }
+  .xp figcaption {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-pixel);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .xp-ctl {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .xp-ctl button {
+    font-family: var(--f-pixel);
+    font-size: 0.8rem;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    padding: 2px 10px;
+    cursor: pointer;
+  }
+  .xp-ctl button:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  @media (max-width: 900px) {
+    .xp {
+      grid-template-columns: 1fr;
+    }
+    .xp-stage {
+      height: 440px;
+    }
+    .xp-lines {
+      display: none;
+    }
+    .has-gl .xp-l {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .intro p {
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+    line-height: 1.5;
+    margin: 0 0 1.2rem;
+    max-width: 40ch;
+  }
+  /* facts as a little LCD */
+  .status {
+    align-self: start;
+    font-family: var(--f-pixel);
+    background: #2b2a31;
+    padding: 14px;
+    border-radius: 16px 16px 30px 16px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 24px 40px -26px rgba(30, 20, 10, 0.7);
+  }
+  .st-bar,
+  .st-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+  .st-bar {
+    background: #2c5fc4;
+    color: #eef3ff;
+    border-radius: 4px 4px 0 0;
+  }
+  .st-body {
+    display: flex;
+    gap: 14px;
+    padding: 14px 12px;
+    background: #10241a;
+    color: #d3ecb0;
+  }
+  .st-face {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 72px;
+    background: #2f5d34;
+    color: #d3ecb0;
+  }
+  .st-face :global(.st-ico) {
+    width: 44px;
+    height: 44px;
+  }
+  .status dl {
+    margin: 0;
+    flex: 1;
+  }
+  .status dl div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(211, 236, 176, 0.18);
+  }
+  .status dt {
+    color: #7fae54;
+    font-size: 0.85rem;
+  }
+  .status dd {
+    margin: 0;
+  }
+  .st-foot {
+    background: #0b1a12;
+    color: #7fae54;
+    border-radius: 0 0 4px 16px;
+  }
+  .blink {
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule-strong);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .skill-col {
+    padding: 1.2rem 1.4rem 0 0;
+  }
+  .skill-col + .skill-col {
+    border-left: 1px solid var(--rule);
+    padding-left: 1.4rem;
+  }
+  .skill-col h3 {
+    margin: 0 0 0.9rem;
+  }
+  .caps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* skills as keycaps */
+  .caps li {
+    padding: 0.35rem 0.75rem 0.5rem;
+    font-size: 0.92rem;
+    border-radius: 7px;
+    color: #161513; /* physical cream keycaps keep dark legends in both themes */
+    background: linear-gradient(#fbf9f4, #ebe6da);
+    box-shadow:
+      inset 0 -3px 0 #d3ccbb,
+      0 1px 0 #bfb6a2,
+      0 4px 8px -5px rgba(40, 30, 20, 0.4);
+  }
+
+  .heritage {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: clamp(4rem, 8vw, 7rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule-strong);
+    scroll-margin-top: 2rem;
+  }
+  .her-text h3 {
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+    margin: 1rem 0 1.2rem;
+  }
+  .her-text p {
+    color: var(--ink-2);
+    max-width: 44ch;
+  }
+  .seal {
+    display: inline-grid;
+    place-items: center;
+    margin-top: 1rem;
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: 1.05rem;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.1em;
+  }
+  .her-photo {
+    margin: 0;
+    align-self: start;
+  }
+  .her-photo img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 8px 10px 0 rgba(40, 32, 22, 0.16);
+  }
+  .her-photo figcaption {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    padding-top: 0.8rem;
+  }
+  @media (max-width: 860px) {
+    .about-grid,
+    .heritage {
+      grid-template-columns: 1fr;
+    }
+    .skills {
+      grid-template-columns: 1fr;
+    }
+    .skill-col + .skill-col {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--rule);
+      margin-top: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,378 @@
+---
+import '../../styles/devices.css';
+import '../../styles/screen.css';
+import Organizer from './devices/Organizer.astro';
+import { profile, sections, projects, about } from '../../data/site';
+
+const deviceData = {
+  sections: sections.map(({ id, label, jp, icon }) => ({ id, label, jp, icon })),
+  projects: projects.map(({ slug, title, jp, subtitle }) => ({ slug, title, jp, subtitle })),
+};
+// topbar links: the device sections plus the gallery (before Contact)
+const navLinks = sections.flatMap((s) => (s.id === 'contact' ? [{ id: 'gallery', label: 'Gallery' }, s] : [s]));
+const skins = [
+  { id: 'organizer', label: 'Organizer', fig: 'RT-129 Electronic Organizer' },
+  { id: 'jisho', label: 'Dictionary', fig: 'RT-129 Electronic Dictionary' },
+];
+---
+
+<header class="hero" id="top">
+  <div class="topbar wrap">
+    <a href="#top" class="mark" aria-label="Home">
+      <span class="mark-box mono">RT</span>
+      <span class="mark-name">{profile.name}</span>
+    </a>
+    <nav aria-label="Sections">
+      {navLinks.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="t-sun" aria-hidden="true">☀</span><span class="t-moon" aria-hidden="true">☾</span>
+    </button>
+  </div>
+
+  <div class="hero-grid wrap">
+    <div class="hero-copy">
+      <div class="id">
+        <img class="portrait" src="/photos/russell.webp" alt="Russell Tabata" width="400" height="400" />
+        <span class="label">Computer Engineering — University of Toronto</span>
+      </div>
+      <h1 class="display">Russell<br />Tabata</h1>
+      <span class="jp-sub" lang="ja">{profile.nameJp}</span>
+      <p class="hero-sub">CPU design, embedded systems &amp; personal computing devices.</p>
+      <p class="hero-body">{about.lead}</p>
+
+      <div class="controls" data-switcher>
+        <div class="tabs" role="group" aria-label="Device">
+          {
+            skins.map((s) => (
+              <button type="button" data-set-skin={s.id} aria-pressed="false">
+                {s.label}
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="reset only-3d" data-reset-view aria-label="Reset view">⟲ Reset view</button>
+      </div>
+      <p class="hint mono">
+        <span class="only-3d">Drag to orbit · </span>Click the keys · ✥ / A to navigate
+      </p>
+    </div>
+
+    <figure class="frame">
+      <div class="stage" data-stage data-mode="flat">
+        <div class="device-slot" data-slot>
+          <Organizer />
+        </div>
+        <div class="gl-wrap" data-gl hidden tabindex="-1" aria-label="Interactive 3D device. Drag to rotate."></div>
+        <div class="loading mono" aria-hidden="true">Loading model…</div>
+      </div>
+      <figcaption>
+        <span>Fig. 01 — <span data-fig-name data-fig-organizer={skins[0].fig} data-fig-jisho={skins[1].fig}>{skins[0].fig}</span></span>
+        <span class="fig-r">click the keys · try the sticky note</span>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- `<` escaped so no string in the data can close this script tag -->
+<script type="application/json" id="device-data" set:html={JSON.stringify(deviceData).replace(/</g, '\\u003c')} />
+<script>
+  import '../../scripts/device.ts';
+
+  // dark-mode toggle (initial theme is set pre-paint in Base.astro)
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const setTheme = (dark: boolean) => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#151412' : '#f1eee8';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  };
+  setTheme(document.documentElement.dataset.theme === 'dark');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    setTheme(dark);
+    try {
+      localStorage.setItem('rt-theme', dark ? 'dark' : 'light');
+    } catch {}
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    overflow-x: clip; /* the 3D canvas bleeds past the stage */
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 72px;
+    border-bottom: 1px solid var(--rule);
+    max-width: none;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+  }
+  .mark-box {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .mark-name {
+    font-weight: 500;
+  }
+  .topbar nav {
+    display: flex;
+    gap: 1.8rem;
+    margin-left: auto;
+  }
+  .theme-btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-left: 1.6rem;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    font-family: var(--f-pixel);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .theme-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .t-moon,
+  :global([data-theme='dark']) .t-sun {
+    display: none;
+  }
+  :global([data-theme='dark']) .t-moon {
+    display: inline;
+  }
+  .topbar nav a {
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .topbar nav a:hover {
+    color: var(--accent);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.8fr) 1.6fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+    max-width: 1560px;
+  }
+  /* the photo takes exactly the width of the orange label under it */
+  .id {
+    display: grid;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .portrait {
+    display: block;
+    width: 0;
+    min-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 22px;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 14px 28px -18px rgba(40, 30, 20, 0.55);
+  }
+  .hero-copy .label {
+    display: block;
+    margin-bottom: 1.4rem;
+  }
+  h1 {
+    font-size: clamp(3rem, 5.3vw, 5.8rem);
+  }
+  .hero-sub {
+    font-size: 1.35rem;
+    font-weight: 500;
+    margin: 1.4rem 0 0.8rem;
+    max-width: 22ch;
+    line-height: 1.25;
+  }
+  .hero-body {
+    color: var(--ink-2);
+    max-width: 38ch;
+    margin: 0 0 2rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .tabs {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+  }
+  .tabs button {
+    border: 0;
+    border-right: 1px solid var(--rule-strong);
+    background: transparent;
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tabs button:last-child {
+    border-right: 0;
+  }
+  .tabs button:hover {
+    background: var(--bg-2);
+  }
+  .tabs button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .hint {
+    margin: 1rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .frame {
+    position: relative;
+    margin: 0;
+  }
+  .reset {
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .reset:hover {
+    background: var(--bg-2);
+  }
+  .stage {
+    position: relative;
+    height: clamp(440px, 78vh, 820px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+  }
+  .gl-wrap {
+    position: absolute;
+    inset: 0;
+    outline: none;
+  }
+  .gl-wrap:active {
+    cursor: grabbing !important;
+  }
+  .gl-wrap :global(.css3d .screen) {
+    pointer-events: auto;
+    backface-visibility: hidden;
+  }
+  .loading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: none;
+  }
+  .stage[data-loading] .loading {
+    display: block;
+  }
+  .only-3d {
+    display: none;
+  }
+  :global(.hero:has([data-mode='3d'])) .only-3d {
+    display: inline;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0 0;
+    font-family: var(--f-pixel);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    /* links drop to a swipeable row under the name */
+    .topbar {
+      flex-wrap: wrap;
+      height: auto;
+      padding-top: 17px;
+    }
+    .topbar nav {
+      order: 3;
+      flex: 1 0 100%;
+      gap: 1.4rem;
+      margin: 12px calc(-1 * var(--gutter)) 0;
+      padding: 10px var(--gutter) 12px;
+      border-top: 1px solid var(--rule);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask: linear-gradient(90deg, #000 85%, transparent);
+      mask: linear-gradient(90deg, #000 85%, transparent);
+    }
+    .topbar nav::-webkit-scrollbar {
+      display: none;
+    }
+    .topbar nav a {
+      flex: none;
+      font-size: 0.9rem;
+    }
+    .theme-btn {
+      margin-left: auto;
+    }
+    .stage {
+      height: auto;
+      aspect-ratio: 1030 / 990;
+      max-height: 70vh;
+    }
+    /* mobile: name → device → copy & controls */
+    .hero-copy {
+      display: contents;
+    }
+    .hero-copy .label {
+      margin-bottom: -0.6rem;
+    }
+    .frame {
+      order: 2;
+    }
+    .hero-sub,
+    .hero-body,
+    .controls,
+    .hint {
+      order: 3;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .hero-grid {
+      gap: 1.1rem;
+      padding-top: 1.4rem;
+    }
+    figcaption .fig-r {
+      display: none;
+    }
+  }
+</style>

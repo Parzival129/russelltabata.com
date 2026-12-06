@@ -1,0 +1,265 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
+@import '@fontsource/dotgothic16/400.css';
+
+/* DotGothic16 cut down to the ~280 characters this site uses (one 25 KB file
+   instead of ~23 subset files). Regenerate with scripts/subset-pixel-font.py;
+   any character it lacks falls back to the full DotGothic16 above. */
+@font-face {
+  font-family: 'RT Pixel';
+  src: url('../assets/fonts/rt-pixel.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  /* warm technical palette */
+  --bg: #f1eee8;
+  --bg-2: #e8e4dc;
+  --panel: #f8f6f2;
+  --ink: #161513;
+  --ink-2: #3a3833;
+  --ink-soft: #6c685f;
+  --ink-faint: #a29d92;
+  --rule: rgba(22, 21, 19, 0.16);
+  --rule-strong: rgba(22, 21, 19, 0.85);
+  --accent: #e2481c;
+  --accent-soft: #f6d9cd;
+  --dark: #141311;
+  --dark-2: #1f1d1a;
+
+  --f-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --f-body: 'Instrument Sans', system-ui, sans-serif;
+  /* the pixel face doubles as the site's "mono" voice for labels & data */
+  --f-mono: 'RT Pixel', 'DotGothic16', ui-monospace, monospace;
+  --f-pixel: 'RT Pixel', 'DotGothic16', ui-monospace, monospace;
+
+  --maxw: 1240px;
+  --gutter: clamp(1.1rem, 3vw, 2.5rem);
+}
+
+/* dark theme: same warm palette, inverted */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151412;
+  --bg-2: #201e1b;
+  --panel: #1c1b18;
+  --ink: #eeeae2;
+  --ink-2: #cfcac0;
+  --ink-soft: #9a958a;
+  --ink-faint: #6a665e;
+  --rule: rgba(238, 234, 226, 0.14);
+  --rule-strong: rgba(238, 234, 226, 0.7);
+  --accent: #f0592b;
+  --accent-soft: #4a2418;
+  --dark: #0c0b0a;
+  --dark-2: #171614;
+}
+html {
+  transition: background-color 0.3s;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* display type: wide grotesk, uppercase, tight */
+.display {
+  font-family: var(--f-display);
+  font-stretch: 125%;
+  font-weight: 380;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+  margin: 0;
+}
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--f-pixel);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.mono {
+  font-family: var(--f-mono);
+}
+
+/* section scaffold */
+.sec {
+  position: relative;
+  padding: clamp(4.5rem, 9vw, 8rem) 0;
+  scroll-margin-top: 0;
+}
+/* tighter seams in the middle of the page (each side used to add a full
+   section padding, ~260px combined) */
+#about,
+#projects,
+#experience {
+  padding-bottom: clamp(2.2rem, 3.6vw, 3.4rem);
+}
+#projects,
+#experience,
+#education {
+  padding-top: clamp(2.2rem, 3.6vw, 3.4rem);
+}
+.sec-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: end;
+  padding-bottom: 1.6rem;
+  margin-bottom: 2.6rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.sec-head h2 {
+  font-size: clamp(2.6rem, 6.5vw, 5.6rem);
+}
+.sec-head .label {
+  display: block;
+  margin-bottom: 1rem;
+}
+.sec-head p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+  justify-self: end;
+}
+@media (max-width: 760px) {
+  .sec-head {
+    grid-template-columns: 1fr;
+  }
+  .sec-head p {
+    justify-self: start;
+  }
+}
+
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-line:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* inline pixel icons (from scripts/pixelIcons) */
+.lbl-ico {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  shape-rendering: crispEdges;
+}
+.px-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--tile, #9fd27d);
+  box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.08), 0 10px 18px -12px rgba(0, 0, 0, 0.6);
+}
+.px-tile svg {
+  width: 28px;
+  height: 28px;
+  shape-rendering: crispEdges;
+}
+
+/* Japanese subheader under major headings & names */
+.jp-sub {
+  display: block;
+  margin-top: 0.7rem;
+  font-family: var(--f-pixel);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: none;
+  color: var(--accent);
+}
+.jp-sub.sm {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}

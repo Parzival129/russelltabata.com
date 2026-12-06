@@ -1,0 +1,113 @@
+---
+import { awards } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+// collapse repeated awards (e.g. three science-fair golds) into one row
+const rows: { title: string; jp: string; dates: string[]; icon: string; color: string; note?: string; href?: string }[] = [];
+for (const a of awards) {
+  const r = rows.find((x) => x.title === a.title);
+  if (r) r.dates.push(a.date);
+  else rows.push({ title: a.title, jp: a.jp, dates: [a.date], icon: a.icon, color: a.color, note: a.note, href: a.href });
+}
+---
+
+<section id="awards" class="sec dark">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="label"><Fragment set:html={pixelIcon('trophy', 'lbl-ico')} />05 — Recognition</span>
+        <h2 class="display">Awards</h2>
+        <span class="jp-sub" lang="ja">受賞歴</span>
+      </div>
+    </div>
+    <ul class="awards">
+      {
+        rows.map((r) => (
+          <li class="reveal">
+            <span class="px-tile badge" style={`--tile:${r.color}`} set:html={pixelIcon(r.icon)} />
+            <span class="dates mono">{r.dates.join(' · ')}</span>
+            <span class="title">
+              {r.href ? <a class="aw-link" href={r.href} target="_blank" rel="noopener">{r.title} ↗</a> : r.title}
+              {r.note && <span class="note mono">{r.note}</span>}
+              <span class="jp-sub sm" lang="ja">{r.jp}</span>
+            </span>
+            {r.dates.length > 1 && <span class="count mono">×{r.dates.length}</span>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .aw-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .aw-link:hover {
+    color: var(--accent);
+  }
+  .awards .note {
+    display: block;
+    font-size: 0.72rem;
+    opacity: 0.6;
+    margin-top: 0.15rem;
+  }
+  .dark {
+    background: var(--dark);
+    color: #f1eee8;
+  }
+  .dark .sec-head {
+    border-color: rgba(241, 238, 232, 0.8);
+  }
+  .awards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 52px 11rem 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    align-items: baseline;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid rgba(241, 238, 232, 0.16);
+  }
+  .badge {
+    background: #26252b;
+  }
+  .count {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .dates {
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .title {
+    font-family: var(--f-display);
+    font-stretch: 112%;
+    font-size: clamp(1.3rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
+  }
+  .count {
+    color: rgba(241, 238, 232, 0.5);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 760px) {
+    li {
+      grid-template-columns: 52px 1fr auto;
+      gap: 0.4rem 1rem;
+    }
+    .dates {
+      grid-column: 2 / -1;
+      grid-row: 1;
+    }
+    .title {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

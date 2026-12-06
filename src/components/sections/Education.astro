@@ -1,0 +1,149 @@
+---
+import { education, coursework } from '../../data/site';
+import { pixelIcon } from '../../scripts/pixelIcons';
+// degree progress, computed at build time (Sep 2025 → Apr 2030 incl. PEY)
+const start = Date.UTC(2025, 8, 1);
+const end = Date.UTC(2030, 3, 30);
+const pct = Math.max(0, Math.min(1, (Date.now() - start) / (end - start)));
+const CELLS = 24;
+const filled = Math.round(pct * CELLS);
+const years = ['25', '26', '27', '28', '29', '30'];
+---
+
+<section id="education" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="label"><Fragment set:html={pixelIcon('book', 'lbl-ico')} />04 — Education</span>
+        <h2 class="display">Education</h2>
+        <span class="jp-sub" lang="ja">学歴</span>
+      </div>
+    </div>
+    <div class="edu reveal">
+      {
+        education.map((e) => (
+          <div class="school">
+            <h3 class="display">{e.school}</h3>
+            <span class="jp-sub sm" lang="ja">{e.jp}</span>
+            <p class="program">{e.program}</p>
+            <p class="meta mono">
+              {e.dates} · {e.place}
+            </p>
+            <div class="prog" role="img" aria-label={`Degree about ${Math.round(pct * 100)}% complete`}>
+              <div class="prog-top mono"><span>LOADING DEGREE…</span><span>{Math.round(pct * 100)}%</span></div>
+              <div class="cells">{Array.from({ length: CELLS }, (_, i) => <i class={i < filled ? 'on' : i === filled ? 'now' : ''} />)}</div>
+              <div class="yrs mono">{years.map((y) => <span>'{y}</span>)}</div>
+              <p class="pey mono">★ PEY co-op year included</p>
+            </div>
+          </div>
+        ))
+      }
+      <div class="courses">
+        <h4 class="label">External coursework</h4>
+        <table>
+          <tbody>
+            {
+              coursework.map((c) => (
+                <tr>
+                  <td>{c.name}</td>
+                  <td class="mono">{c.from}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+  .school h3 {
+    font-size: clamp(1.8rem, 3.6vw, 3rem);
+  }
+  .program {
+    font-size: 1.2rem;
+    margin: 1rem 0 0.4rem;
+  }
+  .meta {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .prog {
+    margin-top: 2rem;
+    max-width: 520px;
+    padding: 14px 16px 12px;
+    background: #2b2a31;
+    border-radius: 12px 12px 24px 12px;
+    color: #d3ecb0;
+  }
+  .prog-top,
+  .yrs {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 3px;
+    margin: 8px 0 6px;
+    padding: 4px;
+    background: #10241a;
+  }
+  .cells i {
+    height: 18px;
+    background: #1d3a24;
+  }
+  .cells i.on {
+    background: #9fd27d;
+  }
+  .cells i.now {
+    background: #9fd27d;
+    animation: pulse 1s steps(1) infinite;
+  }
+  @keyframes pulse {
+    50% {
+      background: #1d3a24;
+    }
+  }
+  .yrs {
+    color: #7fae54;
+    font-size: 0.75rem;
+  }
+  .pey {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: #e8c46a;
+  }
+  .courses h4 {
+    margin: 0 0 0.6rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--rule-strong);
+  }
+  td {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  td.mono {
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 860px) {
+    .edu {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
