@@ -584,5 +584,5 @@ window.addEventListener('resize', fit);
 setInterval(() => state.view === 'menu' && render(), 30_000);
 
 // ── init ─────────────────────────────────────────────────────
-applySkin(params.get('device') ?? saved('rt-skin') ?? 'organizer');
+applySkin(params.get('device') ?? saved('rt-skin') ?? 'jisho');
 boot();
