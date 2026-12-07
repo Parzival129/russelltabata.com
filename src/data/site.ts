@@ -32,7 +32,7 @@ export const about = {
       "I was born and raised in Toronto, and I'm Japanese-Canadian. My family name, Tabata (田端), and the stories, food and objects passed down through my family are a big part of who I am — and probably why I care so much about well-made things.",
     ],
     // one photo, shown beside the text; files live in /public/photos
-    photo: { src: '/photos/heritage.webp', caption: 'Toronto, on film', alt: 'Russell giving a thumbs-up on a Toronto bridge, with the CN Tower in the distance' },
+    photo: { src: '/photos/heritage.webp', caption: 'Toronto, on film (📷 Hana Granton)', alt: 'Russell giving a thumbs-up on a Toronto bridge, with the CN Tower in the distance' },
   },
   facts: [
     ['Based in', 'Toronto, Canada'],
