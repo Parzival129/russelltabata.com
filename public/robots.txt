@@ -1,0 +1,17 @@
+# Search engines and AI assistants may index and quote this site.
+# Training AI models on it is not permitted.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# crawlers that collect training data (none of these affect search results)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://russelltabata.com/sitemap.xml

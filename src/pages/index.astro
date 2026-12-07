@@ -9,9 +9,10 @@ import Awards from '../components/sections/Awards.astro';
 import Gallery from '../components/sections/Gallery.astro';
 import Contact from '../components/sections/Contact.astro';
 import { profile } from '../data/site';
+import { homeSchema } from '../lib/schema';
 ---
 
-<Base>
+<Base jsonLd={homeSchema()}>
   <Hero />
   <main>
     <About />

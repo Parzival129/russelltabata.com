@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/site';
+---
+
+<Base title={`Page not found | ${profile.name}`} noindex>
+  <main class="wrap sec">
+    <h1 class="display">Not found</h1>
+    <p>There's nothing at this address.</p>
+    <a class="btn-line" href="/">← {profile.name}</a>
+  </main>
+</Base>

@@ -1,0 +1,109 @@
+---
+// One plain, linkable page per project, so each can be found (and shared with a
+// recruiter) on its own. Content comes from src/data/site.ts.
+import Base from '../../layouts/Base.astro';
+import { profile, projects, seo, type Project } from '../../data/site';
+import { projectSchema } from '../../lib/schema';
+
+export const getStaticPaths = () => projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+
+const { p } = Astro.props as { p: Project };
+// cut at a word boundary to roughly what a search result shows
+const clip = (s: string) => (s.length <= 155 ? s : `${s.slice(0, 155).replace(/\s+\S*$/, '')}…`);
+const description = clip(`${p.subtitle}, by ${profile.name}. ${p.bullets[0]}`);
+---
+
+<Base title={`${p.title}: ${p.subtitle} | ${profile.name}`} description={description} jsonLd={projectSchema(p)}>
+  <main class="wrap page">
+    <nav aria-label="Breadcrumb" class="crumbs mono"><a href="/">← {profile.name}</a> <a href="/#projects">All projects</a></nav>
+    <article>
+      <p class="mono dates">{p.dates}</p>
+      <h1 class="display">{p.title}</h1>
+      <p class="sub">{p.subtitle}</p>
+      <ul class="tech">{p.tech.map((t) => <li class="mono">{t}</li>)}</ul>
+      <ul class="pts">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+      <div class="links">
+        {p.repo && <a class="btn-line" href={p.repo} target="_blank" rel="noopener">Source ↗</a>}
+        {p.link && <a class="btn-line" href={p.link} target="_blank" rel="noopener">Write-up ↗</a>}
+        {p.press?.map((a) => <a class="btn-line" href={a.href} target="_blank" rel="noopener">Article · {a.label} ↗</a>)}
+      </div>
+      {p.images?.map((src, i) => <img src={src} alt={`${p.title} (${p.subtitle}), photo ${i + 1}`} loading={i ? 'lazy' : 'eager'} />)}
+    </article>
+    <footer class="about-me">
+      <p>
+        <a href="/">{profile.name}</a> is a computer engineering student at the University of Toronto. Open to: {seo.seeking.toLowerCase().replace('cpu', 'CPU')}.
+      </p>
+      <div class="links">
+        <a class="btn-line" href={`mailto:${profile.email}`}>Get in touch →</a>
+        <a class="btn-line" href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn-line" href={profile.links.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  .page {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+  .crumbs {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--rule-strong);
+    font-size: 0.85rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .dates {
+    color: var(--accent);
+    margin: 0 0 0.6rem;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4.6rem);
+  }
+  .sub {
+    font-size: 1.3rem;
+  }
+  .tech {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+  }
+  .tech li {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .pts {
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+  }
+  .pts li {
+    margin-bottom: 0.6rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin: 1.6rem 0;
+  }
+  article img {
+    height: auto;
+    margin: 1.4rem auto 0;
+    border-radius: 6px;
+  }
+  .about-me {
+    margin-top: 3rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+</style>

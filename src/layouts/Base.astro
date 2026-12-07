@@ -1,13 +1,17 @@
 ---
 import '../styles/tokens.css';
-import { profile } from '../data/site';
+import { profile, seo } from '../data/site';
 import pixelFont from '../assets/fonts/rt-pixel.woff2?url';
 
 interface Props {
   title?: string;
   description?: string;
+  jsonLd?: object;
+  noindex?: boolean;
 }
-const { title = `${profile.name} — Computer Engineering`, description = profile.tagline } = Astro.props;
+const { title = seo.title, description = seo.description, jsonLd, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og.jpg', Astro.site).href;
 ---
 
 <!doctype html>
@@ -17,8 +21,21 @@ const { title = `${profile.name} — Computer Engineering`, description = profil
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name}, computer engineering student at the University of Toronto`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {/* `<` escaped so no string in the data can close this script tag */}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <meta name="theme-color" content="#f1eee8" />
     <script is:inline>
       // apply the saved (or system) theme before first paint
@@ -36,6 +53,7 @@ const { title = `${profile.name} — Computer Engineering`, description = profil
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={pixelFont} as="font" type="font/woff2" crossorigin />
   </head>
   <body>

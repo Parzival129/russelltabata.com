@@ -18,6 +18,14 @@ export const profile = {
   },
 };
 
+// What search results, link previews and AI assistants are told about the site.
+export const seo = {
+  title: 'Russell Tabata | Computer Engineering Student, University of Toronto',
+  description:
+    'Russell Tabata is a University of Toronto computer engineering student working on CPU design, FPGA and embedded systems. Open to internships and co-op.',
+  seeking: 'Internships and co-op roles in CPU design, verification and embedded systems',
+};
+
 export const about = {
   lead: 'I design processors and the small computers built around them, from RTL and verification up to firmware and kernels.',
   intro: [
@@ -39,6 +47,7 @@ export const about = {
     ['Studying', 'Computer Engineering, UofT'],
     ['Focus', 'CPU design · Embedded · OS'],
     ['Currently', 'RISC-V core @ UTOSS'],
+    ['Open to', 'Internships & co-op'],
   ],
 };
 
