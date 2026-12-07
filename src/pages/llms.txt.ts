@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     `> ${seo.description}`,
     about.intro.join('\n\n'),
     `## Availability\n\n${list([`Open to: ${seo.seeking}`, `Location: ${profile.location}`])}`,
-    `## Contact\n\n${list([`Email: ${profile.email}`, `GitHub: ${profile.links.github}`, `LinkedIn: ${profile.links.linkedin}`, `Hackaday: ${profile.links.hackaday}`])}`,
+    `## Contact\n\n${list([`Email: ${profile.email}`, `Résumé: ${new URL(profile.resume, site).href}`, `GitHub: ${profile.links.github}`, `LinkedIn: ${profile.links.linkedin}`, `Hackaday: ${profile.links.hackaday}`])}`,
     `## Education\n\n${list(education.map((e) => `${e.school}, ${e.program}, ${e.dates}`))}`,
     `## Experience\n\n${experience.map((e) => `### ${e.role}, ${e.org} (${e.dates})\n\n${list(e.bullets)}`).join('\n\n')}`,
     `## Skills\n\n${list(Object.entries(skills).map(([k, v]) => `${k}: ${v.join(', ')}`))}`,

@@ -10,6 +10,7 @@ export const profile = {
   surnameKanji: '田端', // TODO: confirm family kanji for the hanko stamp
   tagline: 'Computer engineer · CPU design, embedded systems & personal computing devices',
   location: 'Toronto, ON, Canada',
+  resume: '/Russell_Tabata_Resume.pdf',
   email: 'tabatarussell@gmail.com',
   links: {
     github: 'https://github.com/Parzival129',

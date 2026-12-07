@@ -52,6 +52,7 @@ const skins = [
           }
         </div>
         <button type="button" class="reset only-3d" data-reset-view aria-label="Reset view">⟲ Reset view</button>
+        <a class="resume" href={profile.resume} target="_blank">Résumé ↗</a>
       </div>
       <p class="hint mono">
         <span class="only-3d">Drag to orbit · </span>Click the keys · ✥ / A to navigate
@@ -251,6 +252,7 @@ const skins = [
     position: relative;
     margin: 0;
   }
+  .resume,
   .reset {
     border: 1px solid var(--rule-strong);
     background: transparent;
@@ -258,6 +260,10 @@ const skins = [
     font-size: 0.92rem;
     cursor: pointer;
   }
+  .resume {
+    text-decoration: none;
+  }
+  .resume:hover,
   .reset:hover {
     background: var(--bg-2);
   }
