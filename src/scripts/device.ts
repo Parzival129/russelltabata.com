@@ -76,7 +76,7 @@ const views: Record<View, () => string> = {
     </div>`,
 
   menu: () => `
-    <div class="scr-bar"><span>目録 MENU</span><span>${clock()}</span></div>
+    <div class="scr-bar"><span>${state.skin === 'jisho' ? 'MENU 目録' : '目録 MENU'}</span><span>${clock()}</span></div>
     <div class="scr-grid">
       ${data.sections
         .map(
@@ -150,7 +150,7 @@ function setView(v: View) {
 // ── navigation ───────────────────────────────────────────────
 function goSection(id: string, label?: string) {
   const sec = data.sections.find((s) => s.id === id);
-  state.loadingLabel = label ?? (sec ? `→ ${sec.jp} ${sec.label}` : `→ ${id}`);
+  state.loadingLabel = label ?? (sec ? (state.skin === 'jisho' ? `→ ${sec.label} ${sec.jp}` : `→ ${sec.jp} ${sec.label}`) : `→ ${id}`);
   clearTimers();
   setView('loading');
   later(

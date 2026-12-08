@@ -177,9 +177,21 @@
   background: linear-gradient(#5bc985, #2f9a59);
   box-shadow: 0 0.6cqh 0 #23744a;
 }
-.screen[data-theme='jisho'] .tile b {
+/* English label first and large, Japanese small underneath */
+.screen[data-theme='jisho'] .tile small {
   font-family: var(--f-body);
   font-weight: 700;
+  font-size: 0.95em;
+  letter-spacing: 0;
+  line-height: 1.1;
+  opacity: 1;
+  text-transform: none;
+}
+.screen[data-theme='jisho'] .tile b {
+  order: 1; /* after the English label */
+  font-family: var(--f-body);
+  font-size: 0.6em;
+  opacity: 0.75;
 }
 .screen[data-theme='jisho'] > * {
   font-size: 6cqh;
